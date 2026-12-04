@@ -1559,7 +1559,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "15.1", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "15.2", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -1732,13 +1732,26 @@ function isDark() {
   return darkCache.v;
 }
 // ---------- App 14.4: Lagertür im Hallenbild – fährt beim Entriegeln langsam nach hinten auf ----------
-let ldF = null, ldRaf = 0, ldLast = 0;
+// App 15.2: Bewegung wie in echt (Pneumatikzylinder): Zylinder schiebt 600 mm in ca. 2,6 s, danach rollt die Tür
+// mit Schwung noch ca. 200 mm weiter und läuft sanft aus -> zusammen ca. 800 mm von 1880 mm (nicht ganz offen).
+let ldF = null, ldRaf = 0, ldLast = 0, ldT = 0;
+const LDM = { open: 800 / 1880, push: 0.75, ta: 0.5, tp: 2.6 };          // Öffnungsanteil, Anteil Zylinderweg, Anfahren, Schubzeit
+LDM.v = LDM.push / (LDM.tp - LDM.ta / 2); LDM.tc = 2 * (1 - LDM.push) / LDM.v; LDM.tt = LDM.tp + LDM.tc;
+function ldProf(t) {                                                       // Zeit seit Entriegeln (s) -> 0..1
+  const m = LDM;
+  if (t <= 0) return 0;
+  if (t < m.ta) return m.v * t * t / (2 * m.ta);                          // Zylinder fährt an
+  if (t < m.tp) return m.v * (t - m.ta / 2);                               // Zylinder schiebt
+  if (t < m.tt) { const c = t - m.tp; return m.push + m.v * c - m.v * c * c / (2 * m.tc); }   // Tür rollt aus
+  return 1;
+}
+function ldInv(f) { let a = 0, b = LDM.tt; for (let i = 0; i < 30; i++) { const c = (a + b) / 2; if (ldProf(c) < f) a = c; else b = c; } return b; }
 const LD = { u0: 0.18487, u1: 0.67857, fh: 0.94, s: 0.298182, oy: 23.745 };
 function ldPt(x, f) { const k = 1 - x / 282; return [78 + x * LD.s, LD.oy + (192 + (338 - f * 490) * k) * LD.s]; }
 function ldX(u) { return 282 * (1 - 1 / (1 + u)); }
 function ldPaint() {
   if (ldF === null) return;
-  const night = isDark(), xa = ldX(LD.u0), x1 = ldX(LD.u0 + (LD.u1 - LD.u0) * 0.42 * ldF);
+  const night = isDark(), xa = ldX(LD.u0), x1 = ldX(LD.u0 + (LD.u1 - LD.u0) * LDM.open * ldF);
   const P = [ldPt(xa, LD.fh), ldPt(x1, LD.fh), ldPt(x1, 0), ldPt(xa, 0)], vis = ldF > 0.002;
   const gap = $("ldGap"), sp = $("hallSpill"), ed = $("ldEdge");
   gap.setAttribute("points", vis ? P.map(p => p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" ") : "");
@@ -1751,10 +1764,11 @@ function ldUpdate() {
   const target = state.door === "unlocked" ? 1 : 0;
   if (ldF === null || reduced) { ldF = target; ldPaint(); return; }
   if (ldF === target || ldRaf) return;
-  ldLast = performance.now();
+  ldLast = performance.now(); ldT = ldInv(ldF);
   const step = t => {
     const tgt = state.door === "unlocked" ? 1 : 0, dt = Math.min(0.1, (t - ldLast) / 1000); ldLast = t;
-    ldF = tgt > ldF ? Math.min(tgt, ldF + dt / 5) : Math.max(tgt, ldF - dt / 3);   // auf in ~5 s, zu in ~3 s
+    if (tgt > ldF) { ldT += dt; ldF = Math.min(1, ldProf(ldT)); }          // auf: Zylinder schiebt, Tür rollt aus
+    else { ldF = Math.max(0, ldF - dt / 3); ldT = ldInv(ldF); }             // zu: von Hand in ~3 s
     ldPaint();
     ldRaf = ldF !== tgt ? requestAnimationFrame(step) : 0;
   };
