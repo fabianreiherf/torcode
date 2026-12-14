@@ -1559,7 +1559,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "15.3", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "15.4", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -1671,7 +1671,7 @@ function renderGate() {
   // Ab App 14.0: Farbe des Glas-Rahmens und Überschrift nach Zustand
   const gs = warn ? "warn" : m ? "move" : g === "closed" ? "closed" : g === "open" ? "open" : g === "between" ? "half" : "unk";
   $("gateCard").dataset.gs = gs;
-  const head = warn ? "Bitte am Tor nachsehen." : m ? (m.mv === 1 ? "Tor fährt hoch." : "Tor fährt zu.") : g === "closed" ? "Garage ist zu." : g === "open" ? "Tor ist offen." : g === "between" ? "Tor steht halb offen." : "Tor";
+  const head = warn ? "Bitte am Tor nachsehen." : m ? (m.mv === 1 ? "Garage fährt hoch." : "Garage fährt zu.") : g === "closed" ? "Garage ist zu." : g === "open" ? "Garage ist offen." : g === "between" ? "Garage steht halb offen." : "Tor";
   const hd = $("gateHead");
   if (hd.textContent !== head) {               // ab 14.2: Überschrift gleitet, "offen" hüpft kurz
     hd.textContent = head;

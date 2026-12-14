@@ -1,6 +1,13 @@
 {
  "app": [
   {
+   "v": "15.4",
+   "d": "2026-12-14",
+   "c": [
+    "Startseite: alle Zustände mit „Garage“ – „Garage ist offen.“, „Garage steht halb offen.“, „Garage fährt hoch.“ / „Garage fährt zu.“"
+   ]
+  },
+  {
    "v": "15.3",
    "d": "2026-12-14",
    "c": [
