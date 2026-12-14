@@ -1,6 +1,13 @@
 {
  "app": [
   {
+   "v": "15.3",
+   "d": "2026-12-14",
+   "c": [
+    "Startseite: Zustand heißt jetzt „Garage ist zu.“ statt „Halle ist zu.“"
+   ]
+  },
+  {
    "v": "15.2",
    "d": "2026-12-04",
    "c": [
