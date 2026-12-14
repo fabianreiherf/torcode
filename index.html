@@ -578,8 +578,8 @@ input[type="text"], input[type="password"], input[type="datetime-local"], input[
 @keyframes shine { 0% { box-shadow: 0 0 24px rgba(91,140,255,.35); } 40% { box-shadow: 0 0 46px rgba(124,58,237,.75); } 100% { box-shadow: 0 0 24px rgba(91,140,255,.35); } }
 @media (max-width: 759px) { .nsheet, #sheet .sheet { animation: sheetUp .38s cubic-bezier(.2,.8,.2,1); } }
 @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-/* Startbildschirm (App 15.5): Logo fliegt zusammen, max. 2 s, Tippen überspringt */
-#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 45%,#16203a 0%,#0b0d12 70%);display:flex;align-items:center;justify-content:center;transition:opacity .25s ease;-webkit-tap-highlight-color:transparent}
+/* Startbildschirm (App 15.6): Logo fliegt zusammen, ca. 3,5 s, Tippen überspringt */
+#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 45%,#16203a 0%,#0b0d12 70%);display:flex;align-items:center;justify-content:center;transition:opacity .35s ease;-webkit-tap-highlight-color:transparent}
 #splash.out{opacity:0;pointer-events:none}
 #splash .sl{position:relative;width:calc(300px*var(--s));height:calc(118px*var(--s))}
 #splash .pc{position:absolute;background-repeat:no-repeat;will-change:transform,opacity;opacity:0}
@@ -1566,7 +1566,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "15.5", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "15.6", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -3134,12 +3134,12 @@ fwLoadManifest(false);
 </script>
 
 <script>
-/* Startbildschirm: V von links, T von oben, K von rechts, dann Balken und Schriftzug – zusammen 2 s */
+/* Startbildschirm: V von links, T von oben, K von rechts, dann Balken und Schriftzug, Logo bleibt ca. 1 s stehen – zusammen ca. 3,5 s */
 (function () {
   const sp = document.getElementById("splash"); if (!sp) return;
   const logo = document.querySelector('img[alt^="VTK"]');
   let done = false;
-  const end = (fast) => { if (done) return; done = true; sp.classList.add("out"); setTimeout(() => sp.remove(), fast ? 260 : 260); };
+  const end = (fast) => { if (done) return; done = true; sp.classList.add("out"); setTimeout(() => sp.remove(), 380); };
   sp.addEventListener("pointerdown", () => end(true));
   if (!logo || !sp.animate) { end(true); return; }
   const S = Math.min(1.25, Math.max(0.8, Math.min(innerWidth * 0.8, 360) / 300));
@@ -3151,22 +3151,22 @@ fwLoadManifest(false);
     box.appendChild(d); return d; };
   const BIG = [[49, 108], [115, 170], [182, 248]];
   const SUB = [[7,30],[34,39],[41,49],[53,63],[66,73],[75,82],[84,93],[97,98],[101,107],[111,120],[124,134],[137,147],[151,158],[160,166],[168,178],[181,190],[193,202],[207,216],[220,222],[226,235],[245,255],[257,268],[270,279],[283,292]];
-  const big = BIG.map(([a, b]) => piece(a, 5, b, 74)), bar = piece(6, 76, 292, 94), sub = SUB.map(([a, b]) => piece(a, 95, b, 117));
+  const big = BIG.map(([a, b]) => piece(a, 5, b, 74)), bar = piece(4, 76, 295, 91), sub = SUB.map(([a, b]) => piece(a - 1, 92, b + 1, 117));
   const opt = (delay, duration, easing) => ({ delay, duration, easing, fill: "both" });
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     [...big, bar, ...sub].forEach(d => d.animate([{ opacity: 0 }, { opacity: 1 }], opt(0, 250, "ease-out")));
-    setTimeout(end, 900); return;
+    setTimeout(end, 1500); return;
   }
   const back = "cubic-bezier(.3,1.55,.55,1)";
   const dirs = [[-260, 0, -34], [0, -320, 0], [260, 0, 34]];
   big.forEach((d, i) => { const [x, y, r] = dirs[i];
     d.animate([{ opacity: 0, transform: `translate(${x}px,${y}px) rotate(${r}deg)`, filter: "blur(6px)" },
                { opacity: 1, offset: .35, filter: "blur(2px)" },
-               { opacity: 1, transform: "none", filter: "blur(0)" }], opt(i * 120, 550, back)); });
-  sp.querySelector(".gl").animate([{ opacity: 0 }, { opacity: .35 }, { opacity: 0 }], opt(750, 600, "ease-in-out"));
-  bar.animate([{ opacity: 1, clipPath: "inset(0 50% 0 50%)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], opt(800, 350, "cubic-bezier(.2,.8,.3,1)"));
-  sub.forEach((d, i) => d.animate([{ opacity: 0, transform: "translateY(14px) scale(.6)" }, { opacity: 1, transform: "none" }], opt(1000 + i * 18, 250, back)));
-  setTimeout(end, 1750);
+               { opacity: 1, transform: "none", filter: "blur(0)" }], opt(i * 170, 750, back)); });
+  sp.querySelector(".gl").animate([{ opacity: 0 }, { opacity: .35 }, { opacity: 0 }], opt(1050, 900, "ease-in-out"));
+  bar.animate([{ opacity: 1, clipPath: "inset(0 50% 0 50%)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], opt(1100, 450, "cubic-bezier(.2,.8,.3,1)"));
+  sub.forEach((d, i) => d.animate([{ opacity: 0, transform: "translateY(14px) scale(.6)" }, { opacity: 1, transform: "none" }], opt(1400 + i * 25, 330, back)));
+  setTimeout(end, 3300);
 })();
 </script>
 </body>
