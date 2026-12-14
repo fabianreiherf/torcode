@@ -1,6 +1,13 @@
 {
  "app": [
   {
+   "v": "15.5",
+   "d": "2026-12-14",
+   "c": [
+    "Startbildschirm beim Öffnen der App: Das VTK-Logo fliegt zusammen (V von links, T von oben, K von rechts), dann Balken und Schriftzug – höchstens 2 Sekunden, Tippen überspringt ihn"
+   ]
+  },
+  {
    "v": "15.4",
    "d": "2026-12-14",
    "c": [
