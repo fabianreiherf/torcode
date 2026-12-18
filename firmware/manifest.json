@@ -1,5 +1,5 @@
 {
- "notes": "Erledigte Codes bleiben 4 Wochen sichtbar",
+ "notes": "Display: Ruhebild mit VTK-Logo und Uhrzeit · Blackbox: erledigte Codes 4 Wochen sichtbar",
  "blackbox": {
   "ver": "14.1",
   "file": "firmware/blackbox-14.1.bin",
@@ -7,9 +7,9 @@
   "sha": "fddc844fcff914e8fde52bfe23f5d7dd259c74c33075a629c544375dc9b61aee"
  },
  "display": {
-  "ver": "13.3",
-  "file": "firmware/display-13.3.bin",
-  "size": 845920,
-  "sha": "b21c42e467dee10808952d39b3dd31a9689cf701cedd01e70bf44ede6e0ae628"
+  "ver": "13.4",
+  "file": "firmware/display-13.4.bin",
+  "size": 868368,
+  "sha": "0f5c938eb4d67ea3fda687ba3652f502038b5aede35432f7625e1ec2fb6209ee"
  }
 }

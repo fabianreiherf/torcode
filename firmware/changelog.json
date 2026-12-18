@@ -360,6 +360,15 @@
  ],
  "display": [
   {
+   "v": "13.4",
+   "d": "2026-12-18",
+   "c": [
+    "Ruhebild: Statt ganz auszugehen zeigt das Display nach 60 s gedimmt das VTK-Logo mit Uhrzeit und Datum",
+    "Das Ruhebild wandert alle 5 Minuten um ein paar Pixel, damit sich nichts einbrennt",
+    "Berührung, Tastatur oder Chip wecken das Display wie bisher"
+   ]
+  },
+  {
    "v": "13.3",
    "d": "2026-11-09",
    "c": [
