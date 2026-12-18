@@ -1566,7 +1566,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "15.6", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "15.7", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -2796,6 +2796,7 @@ function renderPush() {
     else if (!state || !state.vapid) why = "Die Blackbox braucht dafür die neue Firmware oder ist gerade nicht erreichbar.";
     else if (Notification.permission === "denied") why = "Mitteilungen sind für diese App in den Einstellungen des Handys ausgeschaltet.";
   }
+  if (me) pushRemember(me);
   $("pushOn").hidden = !me;
   $("pushEnable").hidden = !!me || !!why;
   note.textContent = why || (me ? "Wähle, wobei dieses Handy eine Mitteilung bekommt." : "Mitteilungen der Blackbox direkt aufs Handy, ohne weitere App.");
@@ -2874,29 +2875,47 @@ $("pushTest").onclick = async () => {
     if (mode !== "demo") { pushTestAt = Date.now(); toast("Test wird gesendet …"); }
   } catch (e) { toast(e.message, true); }
 };
-// Ab 13.9: Anmeldung still erneuern. iOS entwertet die Anmeldung einer Web-App manchmal im Hintergrund –
-// Apple nimmt die Mitteilung dann noch an, das Handy zeigt aber nichts. Beim Öffnen (höchstens alle 6 Stunden,
-// sofort wenn die Anmeldung fehlt oder sich geändert hat) holt die App eine neue und gibt sie der Blackbox.
-// Auswahl, Name und die Zuordnung zur Person bleiben erhalten.
+// Ab 13.9 / App 15.7: Anmeldung still prüfen und reparieren.
+// Früher erneuerte die App die Anmeldung stur alle 6 Stunden. Wurde die App dabei gleich wieder geschlossen,
+// kam die neue Anmeldung nicht bei der Blackbox an (oder deren Antwort nicht zurück) – danach galt das Handy als
+// abgemeldet. Jetzt: Die App merkt sich Auswahl und Namen selbst. Fehlt das Handy in der Liste der Blackbox oder
+// hat sich die Anmeldung geändert, meldet sie es mit der alten Auswahl wieder an. Sonst erneuert sie nur selten
+// (alle 3 Tage), und dabei bleibt die bisherige Anmeldung bestehen, bis die neue sicher angekommen ist.
 let pushFixBusy = false, pushFixDone = 0;
+function pushRemember(me) {                // Auswahl und Name dieses Handys auf dem Handy selbst merken
+  if (mode === "demo" || !me) return;
+  store.set("torcode.pushOn", "1"); store.set("torcode.pushMask", String(me.mask)); store.set("torcode.pushName", me.name || "");
+}
 async function pushAutoFix(force) {
   try {
     if (pushFixBusy || mode === "demo" || !state || !state.vapid || !canPush() || vnum(state.fw) < 13.9) return;
     if (Notification.permission !== "granted") return;
-    const pid = myPid(); if (!pid || !(state.push || []).some(x => x.id === pid)) return;
+    const pid = myPid(), list = state.push || [];
+    if (pid && !store.get("torcode.pushOn")) store.set("torcode.pushOn", "1");   // ältere App-Stände kannten die Merker noch nicht
+    if (!store.get("torcode.pushOn")) return;                                   // hier nie eingeschaltet oder bewusst ausgeschaltet
+    const me = list.find(x => x.id === pid);
     if (!force && Date.now() - pushFixDone < 60000) return;
     pushFixBusy = true; pushFixDone = Date.now();
     const reg = swReg || await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     const last = +(store.get("torcode.pushFix") || 0);
-    const stale = !sub || sub.endpoint !== store.get("torcode.ep") || Date.now() - last > 6 * 3600e3;
-    if (!force && !stale) return;
-    if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(state.vapid) });
+    const changed = !sub || sub.endpoint !== store.get("torcode.ep");
+    const renew = Date.now() - last > 3 * 24 * 3600e3;
+    if (!force && me && !changed && !renew) return;                             // alles in Ordnung
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(state.vapid) });
+    else if (me && !changed && renew) {
+      // seltene Erneuerung: neue Anmeldung holen; klappt die Übergabe an die Blackbox nicht, bleibt die Reparatur oben beim nächsten Öffnen
+      try { await sub.unsubscribe(); } catch (e) {}
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(state.vapid) });
+    }
     const j = sub.toJSON();
-    const me = state.push.find(x => x.id === pid);
-    const r = await send("pushSub", { ep: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, mask: me.mask, name: me.name, old: pid });
-    setPid(r.pid); store.set("torcode.ep", j.endpoint); store.set("torcode.pushFix", String(Date.now()));
+    store.set("torcode.ep", j.endpoint);                                        // sofort merken, damit die nächste Prüfung stimmt
+    const mask = me ? me.mask : +(store.get("torcode.pushMask") || PUSH_DEFAULT);
+    const name = me ? me.name : (store.get("torcode.pushName") || (isIOS ? "iPhone" : "Handy"));
+    const r = await send("pushSub", { ep: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, mask, name, old: pid || 0 }, 15000);
+    setPid(r.pid); store.set("torcode.pushFix", String(Date.now()));
+    if (!list.some(x => x.id === r.pid)) { list.push({ id: r.pid, name, mask }); state.push = list; }
+    if (!me) { pushRemember({ mask, name }); renderPush(); toast("Mitteilungen wieder eingeschaltet"); }
   } catch (e) { /* still – beim nächsten Öffnen wieder versuchen */ }
   finally { pushFixBusy = false; }
 }
@@ -2906,7 +2925,7 @@ $("pushOff").onclick = async () => {
     if (mode !== "demo" && canPush()) { const reg = swReg || await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); }
     await send("pushDel", { pid: myPid() });
     if (state && state.push) state.push = state.push.filter(x => x.id !== myPid());
-    setPid(0); renderPush(); toast("Mitteilungen ausgeschaltet");
+    setPid(0); ["torcode.pushOn", "torcode.pushMask", "torcode.pushName", "torcode.ep"].forEach(k => store.del(k)); renderPush(); toast("Mitteilungen ausgeschaltet");
   } catch (e) { toast(e.message, true); }
 };
 

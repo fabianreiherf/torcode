@@ -1,6 +1,14 @@
 {
  "app": [
   {
+   "v": "15.7",
+   "d": "2026-12-18",
+   "c": [
+    "Mitteilungen schalten sich nicht mehr von selbst aus: Die App merkt sich Auswahl und Namen des Handys und meldet es beim Öffnen von selbst wieder an, falls die Blackbox es verloren hat",
+    "Die Anmeldung wird nur noch erneuert, wenn sie sich geändert hat oder fehlt (sonst höchstens alle 3 Tage) – statt alle 6 Stunden"
+   ]
+  },
+  {
    "v": "15.6",
    "d": "2026-12-14",
    "c": [
