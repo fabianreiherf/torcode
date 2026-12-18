@@ -1,15 +1,15 @@
 {
- "notes": "Display: Ruhebild mit VTK-Logo und Uhrzeit · Blackbox: erledigte Codes 4 Wochen sichtbar",
+ "notes": "Spiegelbild des Displays in der App · Ruhebild mit „Zum Starten tippen“",
  "blackbox": {
-  "ver": "14.1",
-  "file": "firmware/blackbox-14.1.bin",
-  "size": 1306112,
-  "sha": "fddc844fcff914e8fde52bfe23f5d7dd259c74c33075a629c544375dc9b61aee"
+  "ver": "14.2",
+  "file": "firmware/blackbox-14.2.bin",
+  "size": 1307664,
+  "sha": "01532996abe75534c91a41d81ddf1a00ffbd99855f7a818c5db78b5a2430ae7d"
  },
  "display": {
-  "ver": "13.4",
-  "file": "firmware/display-13.4.bin",
-  "size": 868368,
-  "sha": "0f5c938eb4d67ea3fda687ba3652f502038b5aede35432f7625e1ec2fb6209ee"
+  "ver": "13.5",
+  "file": "firmware/display-13.5.bin",
+  "size": 868816,
+  "sha": "25c930eff1c0942df3c014bc26f3d4bd8e659f12ad86c434dccf90eb4d5325f1"
  }
 }

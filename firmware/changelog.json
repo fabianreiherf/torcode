@@ -1,6 +1,14 @@
 {
  "app": [
   {
+   "v": "15.8",
+   "d": "2026-12-18",
+   "c": [
+    "Startseite: neue Karte „Display im Lager“ – zeigt als Spiegelbild, was gerade auf dem Display steht (ab Blackbox 14.2 und Display 13.5)",
+    "Antippen vergrößert das Bild; beim Mastercode zeigt die App nur die Punkte, nie die Ziffern"
+   ]
+  },
+  {
    "v": "15.7",
    "d": "2026-12-18",
    "c": [
@@ -222,6 +230,13 @@
  ],
  "blackbox": [
   {
+   "v": "14.2",
+   "d": "2026-12-18",
+   "c": [
+    "Gibt an die App weiter, welcher Bildschirm am Display zu sehen ist (Spiegelbild in der App)"
+   ]
+  },
+  {
    "v": "14.1",
    "d": "2026-12-18",
    "c": [
@@ -359,6 +374,14 @@
   }
  ],
  "display": [
+  {
+   "v": "13.5",
+   "d": "2026-12-18",
+   "c": [
+    "Ruhebild: darunter dezent „Zum Starten tippen“",
+    "Meldet der Blackbox, welcher Bildschirm zu sehen ist – für das Spiegelbild in der App"
+   ]
+  },
   {
    "v": "13.4",
    "d": "2026-12-18",
