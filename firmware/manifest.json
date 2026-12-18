@@ -1,10 +1,10 @@
 {
- "notes": "Verlauf älterer Wochen lädt zuverlässig (weniger Speicher für Antworten)",
+ "notes": "Erledigte Codes bleiben 4 Wochen sichtbar",
  "blackbox": {
-  "ver": "14.0",
-  "file": "firmware/blackbox-14.0.bin",
-  "size": 1305024,
-  "sha": "42a466571af8d5976913060e0437cd7b6a2f9169e76945b36b5d516228b6f1ea"
+  "ver": "14.1",
+  "file": "firmware/blackbox-14.1.bin",
+  "size": 1306112,
+  "sha": "fddc844fcff914e8fde52bfe23f5d7dd259c74c33075a629c544375dc9b61aee"
  },
  "display": {
   "ver": "13.3",

@@ -222,6 +222,14 @@
  ],
  "blackbox": [
   {
+   "v": "14.1",
+   "d": "2026-12-18",
+   "c": [
+    "Erledigte Codes bleiben 4 Wochen nach Ablauf in der App sichtbar (vorher 1 Tag)",
+    "Ist der Speicher (40 Codes) voll, macht der älteste erledigte Code beim Anlegen eines neuen Platz"
+   ]
+  },
+  {
    "v": "14.0",
    "d": "2026-11-16",
    "c": [
