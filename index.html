@@ -279,6 +279,13 @@ select#csPerson, select.mesel { width: 100%; background: var(--tile, #1b2131); c
 .devs { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .devs li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); }
 .devs li b { color: var(--fg); font-weight: 600; }
+.devs li { align-items: center; }
+.devs li > div { display: grid; min-width: 0; }
+.devs li small { font-size: 12px; color: var(--muted); }
+.devs li.stale b { color: var(--muted); }
+.devs li > span { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.dev-del { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line, #2a3042); background: transparent; color: #ff5d5d; display: grid; place-items: center; padding: 0; }
+.dev-del svg { width: 18px; height: 18px; }
 
 
 /* ---------- Einstellungen ---------- */
@@ -1583,7 +1590,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "15.9", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "16.0", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -2773,7 +2780,23 @@ const canPush = () => "serviceWorker" in navigator && "PushManager" in window &&
 let swReg = null, demoPid = 0;
 if (canPush() && location.protocol === "https:") navigator.serviceWorker.register("sw.js").then(r => { swReg = r; if (state) renderPush(); }).catch(() => {});
 const myPid = () => mode === "demo" ? demoPid : +(store.get("torcode.pid") || 0);
-const setPid = v => { if (mode === "demo") demoPid = v; else if (v) store.set("torcode.pid", String(v)); else store.del("torcode.pid"); };
+const setPid = v => { if (mode === "demo") demoPid = v; else if (v) { pidHistAdd(myPid()); store.set("torcode.pid", String(v)); pidHistAdd(v); } else store.del("torcode.pid"); };
+// App 16.0: frühere Anmeldungen DIESES Handys merken – sie werden beim Neu-Anmelden aus der Liste der Blackbox entfernt
+function pidHist() { try { return JSON.parse(store.get("torcode.pidHist") || "[]"); } catch (e) { return []; } }
+function pidHistAdd(v) { v = +v; if (!v || mode === "demo") return; const h = pidHist().filter(x => x !== v); h.push(v); store.set("torcode.pidHist", JSON.stringify(h.slice(-12))); }
+async function pushDropOld(keep) {            // alte Einträge dieses Handys bei der Blackbox löschen (nicht den aktuellen)
+  const list = (state && state.push) || [], gone = [];
+  for (const id of pidHist()) if (id !== keep && list.some(x => x.id === id)) {
+    try { await send("pushDel", { pid: id }); gone.push(id); } catch (e) {}
+  }
+  if (gone.length && state && state.push) state.push = state.push.filter(x => !gone.includes(x.id));
+  store.set("torcode.pidHist", JSON.stringify(pidHist().filter(x => x === keep || !gone.includes(x))));
+  return gone.length;
+}
+async function pushSubSafe(p) {               // anmelden; ist die Liste voll, erst alte Einträge dieses Handys entfernen
+  try { return await send("pushSub", p, 15000); }
+  catch (e) { if (/Schon 10/.test(e.message || "") && await pushDropOld(0)) return await send("pushSub", p, 15000); throw e; }
+}
 function b64uBytes(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); const b = atob(s + "=".repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 // ab 14.6 (Blackbox 13.5): Ergebnis der letzten Zustellung, wie es Apple/Google der Blackbox gemeldet hat
 function pushResult(d) {
@@ -2816,7 +2839,10 @@ function renderPush() {
   if (me) pushRemember(me);
   $("pushOn").hidden = !me;
   $("pushEnable").hidden = !!me || !!why;
-  note.textContent = why || (me ? "Wähle, wobei dieses Handy eine Mitteilung bekommt." : "Mitteilungen der Blackbox direkt aufs Handy, ohne weitere App.");
+  const full = !me && !why && (store.get("torcode.pushFull") === "1" || list.length >= 10);
+  note.textContent = why || (me ? "Wähle, wobei dieses Handy eine Mitteilung bekommt."
+    : full ? "Die Blackbox hat schon 10 Handys gespeichert. Unten unter „Angemeldete Handys“ alte Einträge mit dem Papierkorb löschen, dann hier einschalten."
+    : "Mitteilungen der Blackbox direkt aufs Handy, ohne weitere App.");
   if (me) {
     if (document.activeElement !== $("pushName")) $("pushName").value = me.name;
     const box = $("pushToggles");
@@ -2846,8 +2872,28 @@ function renderPush() {
   }
   $("pushDevs").hidden = !list.length;
   $("pushDevList").innerHTML = "";
-  list.forEach(d => { const li = document.createElement("li"); li.innerHTML = "<b></b><span></span>"; li.querySelector("b").textContent = d.name + (d.id === myPid() ? " (dieses)" : "");
-    li.querySelector("span").textContent = EVENTS.filter(([b]) => d.mask & b).length + " von " + EVENTS.length; $("pushDevList").appendChild(li); });
+  const mine = pidHist();
+  list.forEach(d => {
+    const li = document.createElement("li"); li.innerHTML = "<div><b></b><small></small></div><span></span>";
+    const isMe = d.id === myPid(), oldMe = !isMe && mine.includes(d.id);
+    li.querySelector("b").textContent = d.name + (isMe ? " (dieses Handy)" : oldMe ? " (alte Anmeldung dieses Handys)" : "");
+    const gone = d.rc === 404 || d.rc === 410;
+    li.querySelector("small").textContent = gone ? "Anmeldung abgelaufen – kann weg" : d.at ? "Letzte Mitteilung " + new Date(d.at * 1000).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) + (d.rc >= 200 && d.rc < 300 ? " ✓" : " ✗") : "Noch keine Mitteilung bekommen";
+    if (gone || oldMe) li.classList.add("stale");
+    const sp = li.querySelector("span"); sp.textContent = EVENTS.filter(([b]) => d.mask & b).length + " von " + EVENTS.length;
+    if (!isMe) {
+      const del = document.createElement("button"); del.type = "button"; del.className = "dev-del"; del.title = "Entfernen"; del.setAttribute("aria-label", d.name + " entfernen");
+      del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+      del.onclick = async () => {
+        if (!confirm(`„${d.name}“ aus den Mitteilungen entfernen?\n\nDieses Handy bekommt dann keine Mitteilungen mehr. Es kann sich in seiner App jederzeit wieder anmelden.`)) return;
+        del.disabled = true;
+        try { await send("pushDel", { pid: d.id }); state.push = (state.push || []).filter(x => x.id !== d.id); store.set("torcode.pushFull", ""); renderPush(); toast("Entfernt"); }
+        catch (e) { del.disabled = false; toast(e.message, true); }
+      };
+      sp.appendChild(del);
+    }
+    $("pushDevList").appendChild(li);
+  });
 }
 $("pushEnable").onclick = async () => {
   const btn = $("pushEnable");
@@ -2861,10 +2907,12 @@ $("pushEnable").onclick = async () => {
     if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
     sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uBytes(state.vapid) });
     const j = sub.toJSON();
-    const name = isIOS ? "iPhone" : "Handy";
-    const r = await send("pushSub", { ep: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, mask: PUSH_DEFAULT, name });
-    setPid(r.pid); store.set("torcode.ep", j.endpoint); store.set("torcode.pushFix", String(Date.now())); toast("Mitteilungen eingeschaltet");
-    if (state && state.push && !state.push.some(x => x.id === r.pid)) state.push.push({ id: r.pid, name, mask: PUSH_DEFAULT });
+    const name = store.get("torcode.pushName") || (isIOS ? "iPhone" : "Handy");
+    const mask = +(store.get("torcode.pushMask") || PUSH_DEFAULT);
+    const old = [...pidHist()].reverse().find(id => (state.push || []).some(x => x.id === id)) || 0;
+    const r = await pushSubSafe({ ep: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, mask, name, old });
+    setPid(r.pid); pushDropOld(r.pid).then(n => n && renderPush()); store.set("torcode.pushFull", ""); store.set("torcode.ep", j.endpoint); store.set("torcode.pushFix", String(Date.now())); toast("Mitteilungen eingeschaltet");
+    if (state && state.push && !state.push.some(x => x.id === r.pid)) state.push.push({ id: r.pid, name, mask });
     renderPush(); $("pushName").focus();
   } catch (e) { toast(e.message || "Einschalten hat nicht geklappt", true); }
   finally { btn.disabled = false; }
@@ -2929,8 +2977,10 @@ async function pushAutoFix(force) {
     store.set("torcode.ep", j.endpoint);                                        // sofort merken, damit die nächste Prüfung stimmt
     const mask = me ? me.mask : +(store.get("torcode.pushMask") || PUSH_DEFAULT);
     const name = me ? me.name : (store.get("torcode.pushName") || (isIOS ? "iPhone" : "Handy"));
-    const r = await send("pushSub", { ep: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, mask, name, old: pid || 0 }, 15000);
-    setPid(r.pid); store.set("torcode.pushFix", String(Date.now()));
+    let r;
+    try { r = await pushSubSafe({ ep: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, mask, name, old: pid || 0 }); }
+    catch (e) { if (/Schon 10/.test(e.message || "")) { store.set("torcode.pushFull", "1"); renderPush(); } throw e; }
+    setPid(r.pid); store.set("torcode.pushFix", String(Date.now())); store.set("torcode.pushFull", ""); pushDropOld(r.pid);
     if (!list.some(x => x.id === r.pid)) { list.push({ id: r.pid, name, mask }); state.push = list; }
     if (!me) { pushRemember({ mask, name }); renderPush(); toast("Mitteilungen wieder eingeschaltet"); }
   } catch (e) { /* still – beim nächsten Öffnen wieder versuchen */ }

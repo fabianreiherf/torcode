@@ -1,6 +1,15 @@
 {
  "app": [
   {
+   "v": "16.0",
+   "d": "2026-12-21",
+   "c": [
+    "Mitteilungen: Unter „Angemeldete Handys“ lässt sich jetzt jedes Handy mit dem Papierkorb entfernen; abgelaufene und alte Anmeldungen sind markiert",
+    "Ein Handy meldet sich beim Wieder-Einschalten nicht mehr doppelt an – die alte Anmeldung wird ersetzt, Auswahl und Name bleiben",
+    "Ist die Liste voll, räumt die App zuerst alte Anmeldungen dieses Handys auf und sagt sonst deutlich Bescheid"
+   ]
+  },
+  {
    "v": "15.9",
    "d": "2026-12-18",
    "c": [
