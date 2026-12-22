@@ -1002,6 +1002,7 @@ input[type="text"], input[type="password"], input[type="datetime-local"], input[
         </div>
       </div>
       <p class="note" id="fwNote"></p>
+      <p class="note" id="fwDiag"></p>
       <div id="fwProg" hidden><div class="fw-bar"><i id="fwBar"></i></div><p class="note" id="fwStep"></p></div>
       <button class="btn" id="fwInstall" type="button" hidden>Update installieren</button>
       <div class="push-row">
@@ -1327,7 +1328,8 @@ function connect() {
     if (topic === b + "/online") { online = s === "1"; updateConn(); return; }
     let j; try { j = JSON.parse(s); } catch (e) { return; }
     if (topic === b + "/dv") { if (state) { state.dv = j; state._dvrx = Date.now(); } return; }   // ab Blackbox 14.9
-    if (topic === b + "/state") { j._rx = j._dvrx = Date.now(); state = j; if (j.gm && j.gm.mv) gLocal = null; online = true; render(); updateConn(); pushAutoFix(); }
+    if (topic === b + "/state") { const now = Date.now(); diag.n++; diag.size = s.length; if (diag.last) diag.gap = diag.gap ? diag.gap * 0.8 + (now - diag.last) * 0.2 : now - diag.last; diag.last = now;
+      j._rx = j._dvrx = now; state = j; if (j.gm && j.gm.mv) gLocal = null; online = true; render(); updateConn(); pushAutoFix(); }
     else if (topic === b + "/resp" && pending.has(j.id)) { const p = pending.get(j.id); pending.delete(j.id); j.ok ? p.res(j) : p.rej(Object.assign(new Error(j.error || "Abgelehnt"), { data: j })); }
   });
   client.on("error", e => { setConn("warn", /auth|Not authorized/i.test(e.message) ? "Zugangsdaten falsch" : "Verbindungsfehler"); });
@@ -1591,7 +1593,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "16.2", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "16.3", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -1899,9 +1901,22 @@ async function loadOlderLog() {
   logBusy = false; renderLog();
 }
 $("logMore").onclick = loadOlderLog;
+const diag = { n: 0, size: 0, gap: 0, last: 0 };   // App 16.3: Diagnose der Statusmeldungen
+function renderDiag() {
+  const el = $("fwDiag"); if (!el || !state || mode === "demo") { if (el) el.textContent = ""; return; }
+  const kb = v => (v / 1024).toFixed(1).replace(".", ",") + " KB";
+  const gap = diag.gap ? (diag.gap >= 60000 ? Math.round(diag.gap / 60000) + " min" : (diag.gap / 1000).toFixed(1).replace(".", ",") + " s") : "–";
+  el.textContent = `Diagnose: Status ${kb(diag.size)}, etwa alle ${gap} · Blackbox-Speicher frei ${state.heap ? kb(state.heap) : "–"}, größter Block ${state.heapMax ? kb(state.heapMax) : "–"}, tiefster Stand ${state.heapMin ? kb(state.heapMin) : "–"}`;
+}
+setInterval(renderDiag, 2000);
+let logSig = "", logShown = false;
 function renderLog() {
-  const box = $("log"); box.innerHTML = "";
+  const box = $("log");
   const persist = !!state.logp;
+  { const l = persist ? logAll() : state.log, sig = persist + "|" + logTotal + "|" + l.length + "|" + l.map(logKey).join("\n");   // App 16.3: nur bei Änderung neu zeichnen (vorher Zittern)
+    if (sig === logSig) return; logSig = sig; }
+  const anim = !logShown; logShown = true;
+  box.innerHTML = "";
   $("logSub").textContent = persist ? "Ereignisse der letzten 14 Tage – bleiben auch nach Stromausfall erhalten." : "Die letzten 30 Ereignisse der Blackbox (gehen bei Stromausfall verloren).";
   const list = persist ? logAll() : state.log;
   const more = $("logMore"); more.hidden = !persist || (logTotal !== null && list.length >= logTotal); more.textContent = "Ältere Einträge laden";
@@ -1918,7 +1933,7 @@ function renderLog() {
     }
     const ev = document.createElement("div");
     ev.className = "ev" + (e.ok ? "" : " bad");
-    ev.style.animationDelay = i < 30 ? Math.min(i * 30, 300) + "ms" : "0ms";
+    if (anim) ev.style.animationDelay = i < 30 ? Math.min(i * 30, 300) + "ms" : "0ms"; else ev.style.animation = "none";
     ev.innerHTML = "<time></time><i></i><span></span>";
     ev.querySelector("time").textContent = d ? fmtTime.format(d) : "–";
     ev.querySelector("span").textContent = e.text;
