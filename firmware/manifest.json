@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 14.5: schreibt den Grund jedes Neustarts und einen Absturzbericht in den Verlauf",
+ "notes": "Blackbox 14.6: Schutz gegen Störimpulse an der Tastaturleitung (Ursache eines Absturzes)",
  "blackbox": {
-  "ver": "14.5",
-  "file": "firmware/blackbox-14.5.bin",
-  "size": 1312336,
-  "sha": "6562f0ac799a21ec46d2c09097743ff68ca80cad89fbc2c54ed7a03cedad284a"
+  "ver": "14.6",
+  "file": "firmware/blackbox-14.6.bin",
+  "size": 1312880,
+  "sha": "a89816df1fb5eafef7e76d59efb1a515099aee38778f23ad5759e76c20e54b5f"
  },
  "display": {
   "ver": "13.5",
