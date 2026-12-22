@@ -1273,7 +1273,7 @@ function demoState() {
     gm: { mv: 0, sp: 0, pos: 0 },
     travel: { o: 12300, c: 12100, lo: 12200, lc: 12000, no: 46, nc: 44, bo: 11800, bc: 11700, bat: n - 70 * 86400 },
     cfg: { ow: true, owm: 15, tw: false, twt: 1200, ac: false, acm: 10, vac: false, b2: true, b3: true, wk: true, sched: [{ on: true, days: 31, min: 1080 }, { on: true, days: 32, min: 840 }] },
-    vapid: "demo", fw: "14.9", dfw: "13.5", dv: { s: 0, net: true, kl: 0 }, mr: { gate: true, door: true, dm: true, gf: true, pin: true, vac: true, win: false, days: 127, fm: 420, tm: 1080, push: true, ad: false }, ota: { on: false, res: "" }, logp: true, persons: [
+    vapid: "demo", fw: "15.0", dfw: "13.5", dv: { s: 0, net: true, kl: 0 }, mr: { gate: true, door: true, dm: true, gf: true, pin: true, vac: true, win: false, days: 127, fm: 420, tm: 1080, push: true, ad: false }, ota: { on: false, res: "" }, logp: true, persons: [
       { id: 1, name: "Andre Koch", gm: 1, greet: "", nm: 0, disp: "", code: "4711", on: true, door: true, gf: true, win: false, days: 31, fm: 420, tm: 1080, last: Math.floor(Date.now() / 1000) - 5400, via: "Chip Schlüssel", hello: "Moin Andre!" },
       { id: 2, name: "Reinigung Müller", gm: 2, greet: "", nm: 1, disp: "", code: "2580", on: true, door: false, gf: false, win: true, days: 31, fm: 360, tm: 540, last: Math.floor(Date.now() / 1000) - 3 * 86400, via: "Code", hello: "Guten Tag Reinigung Müller!" }
     ], push: [{ id: 2, name: "Beispiel: iPhone Lager", mask: 1 | 8 | 16 | 256 }],
@@ -1593,7 +1593,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "16.3", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "16.4", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -1906,7 +1906,9 @@ function renderDiag() {
   const el = $("fwDiag"); if (!el || !state || mode === "demo") { if (el) el.textContent = ""; return; }
   const kb = v => (v / 1024).toFixed(1).replace(".", ",") + " KB";
   const gap = diag.gap ? (diag.gap >= 60000 ? Math.round(diag.gap / 60000) + " min" : (diag.gap / 1000).toFixed(1).replace(".", ",") + " s") : "–";
-  el.textContent = `Diagnose: Status ${kb(diag.size)}, etwa alle ${gap} · Blackbox-Speicher frei ${state.heap ? kb(state.heap) : "–"}, größter Block ${state.heapMax ? kb(state.heapMax) : "–"}, tiefster Stand ${state.heapMin ? kb(state.heapMin) : "–"}`;
+  el.textContent = `Diagnose: Status ${kb(diag.size)}, etwa alle ${gap} · Blackbox-Speicher frei ${state.heap ? kb(state.heap) : "–"}, größter Block ${state.heapMax ? kb(state.heapMax) : "–"}, tiefster Stand ${state.heapMin ? kb(state.heapMin) : "–"}`
+    + (state.dirty ? ` · Auslöser: ${[...state.dirty].sort((x, y) => y[1] - x[1]).slice(0, 5).map(d => "Z." + d[0] + "×" + d[1]).join(", ")} · gesendet ${state.pubN || 0}, fehlgeschlagen ${state.pubF || 0}, seit ${Math.round((state.up || 0) / 60)} min`
+      : "");   // ab Blackbox 15.0
 }
 setInterval(renderDiag, 2000);
 let logSig = "", logShown = false;

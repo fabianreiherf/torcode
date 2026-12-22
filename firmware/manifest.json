@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 14.9: deutlich weniger Arbeitsspeicher für das Display-Spiegelbild (Ursache der Abstürze)",
+ "notes": "Blackbox 15.0: Diagnose – zählt, was den Status auslöst",
  "blackbox": {
-  "ver": "14.9",
-  "file": "firmware/blackbox-14.9.bin",
-  "size": 1313296,
-  "sha": "53c6beefbba5dc1dfe2603d95c87b932173f3680054f52bc34cfff538772006f"
+  "ver": "15.0",
+  "file": "firmware/blackbox-15.0.bin",
+  "size": 1313696,
+  "sha": "1f6ec291c7421f625836dc9a9cd144495fa5cd47cec1d8ff0076d96b74a14ba2"
  },
  "display": {
   "ver": "13.5",
