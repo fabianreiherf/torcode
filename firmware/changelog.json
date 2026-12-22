@@ -246,6 +246,15 @@
  ],
  "blackbox": [
   {
+   "v": "14.3",
+   "d": "2026-12-22",
+   "c": [
+    "Wichtige Korrektur: Codes (auch erledigte), Chips und angemeldete Handys werden jetzt im großen Dateispeicher abgelegt. Vorher lief der kleine Einstellungsspeicher voll, das Speichern schlug still fehl und nach einem Neustart oder Update waren die Codes weg",
+    "Beim ersten Start werden die vorhandenen Einträge übernommen; leere Reste in der Handy-Liste werden entfernt",
+    "Schlägt das Speichern einmal fehl, steht das im Verlauf"
+   ]
+  },
+  {
    "v": "14.2",
    "d": "2026-12-18",
    "c": [

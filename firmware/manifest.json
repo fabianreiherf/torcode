@@ -1,10 +1,10 @@
 {
- "notes": "Spiegelbild des Displays in der App · Ruhebild mit „Zum Starten tippen“",
+ "notes": "Blackbox 14.3: Codes, Chips und Handys gehen beim Neustart nicht mehr verloren",
  "blackbox": {
-  "ver": "14.2",
-  "file": "firmware/blackbox-14.2.bin",
-  "size": 1307664,
-  "sha": "01532996abe75534c91a41d81ddf1a00ffbd99855f7a818c5db78b5a2430ae7d"
+  "ver": "14.3",
+  "file": "firmware/blackbox-14.3.bin",
+  "size": 1309136,
+  "sha": "66d47e1e460544fcf09c520956386b2ce07466950d0a5c0fe2b004daa1043e4e"
  },
  "display": {
   "ver": "13.5",
