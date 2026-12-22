@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 14.6: Schutz gegen Störimpulse an der Tastaturleitung (Ursache eines Absturzes)",
+ "notes": "Blackbox 14.7: ausführlicherer Absturzbericht zur Fehlersuche",
  "blackbox": {
-  "ver": "14.6",
-  "file": "firmware/blackbox-14.6.bin",
-  "size": 1312880,
-  "sha": "a89816df1fb5eafef7e76d59efb1a515099aee38778f23ad5759e76c20e54b5f"
+  "ver": "14.7",
+  "file": "firmware/blackbox-14.7.bin",
+  "size": 1313104,
+  "sha": "5a42348331ae3bbe85ef1e88135dd1a53d595628cd64ca1e74f2a9076be5176d"
  },
  "display": {
   "ver": "13.5",

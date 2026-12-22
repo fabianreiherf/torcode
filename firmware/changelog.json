@@ -246,6 +246,13 @@
  ],
  "blackbox": [
   {
+   "v": "14.7",
+   "d": "2026-12-22",
+   "c": [
+    "Absturzbericht im Verlauf ausführlicher (Grund und genaue Stelle), damit sich die Ursache der Neustarts finden lässt"
+   ]
+  },
+  {
    "v": "14.6",
    "d": "2026-12-22",
    "c": [
