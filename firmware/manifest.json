@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 14.8: Updates brauchen weniger Speicher, ausführlicher Absturzbericht",
+ "notes": "Blackbox 14.9: deutlich weniger Arbeitsspeicher für das Display-Spiegelbild (Ursache der Abstürze)",
  "blackbox": {
-  "ver": "14.8",
-  "file": "firmware/blackbox-14.8.bin",
-  "size": 1312992,
-  "sha": "98d7d31d27f37542c3184f165ee2a8342a4685aeebfd3528310bab955ae2d62d"
+  "ver": "14.9",
+  "file": "firmware/blackbox-14.9.bin",
+  "size": 1313296,
+  "sha": "53c6beefbba5dc1dfe2603d95c87b932173f3680054f52bc34cfff538772006f"
  },
  "display": {
   "ver": "13.5",

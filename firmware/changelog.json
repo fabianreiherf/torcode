@@ -1,6 +1,13 @@
 {
  "app": [
   {
+   "v": "16.2",
+   "d": "2026-12-22",
+   "c": [
+    "Spiegelbild des Displays kommt über eine eigene kleine Meldung (ab Blackbox 14.9) – schneller und schonender für die Blackbox"
+   ]
+  },
+  {
    "v": "16.1",
    "d": "2026-12-22",
    "c": [
@@ -252,6 +259,14 @@
   }
  ],
  "blackbox": [
+  {
+   "v": "14.9",
+   "d": "2026-12-22",
+   "c": [
+    "Wichtige Korrektur: Jeder Bildschirmwechsel am Display (z. B. jede Ziffer beim Mastercode) hat bisher den kompletten Status an die App ausgelöst – das hat den Arbeitsspeicher überlastet und zu Abstürzen geführt. Jetzt geht dafür nur eine kleine Meldung raus",
+    "Der komplette Status geht höchstens einmal pro Sekunde raus (vorher viermal)"
+   ]
+  },
   {
    "v": "14.8",
    "d": "2026-12-22",

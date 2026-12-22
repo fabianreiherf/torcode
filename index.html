@@ -1272,7 +1272,7 @@ function demoState() {
     gm: { mv: 0, sp: 0, pos: 0 },
     travel: { o: 12300, c: 12100, lo: 12200, lc: 12000, no: 46, nc: 44, bo: 11800, bc: 11700, bat: n - 70 * 86400 },
     cfg: { ow: true, owm: 15, tw: false, twt: 1200, ac: false, acm: 10, vac: false, b2: true, b3: true, wk: true, sched: [{ on: true, days: 31, min: 1080 }, { on: true, days: 32, min: 840 }] },
-    vapid: "demo", fw: "14.8", dfw: "13.5", dv: { s: 0, net: true, kl: 0 }, mr: { gate: true, door: true, dm: true, gf: true, pin: true, vac: true, win: false, days: 127, fm: 420, tm: 1080, push: true, ad: false }, ota: { on: false, res: "" }, logp: true, persons: [
+    vapid: "demo", fw: "14.9", dfw: "13.5", dv: { s: 0, net: true, kl: 0 }, mr: { gate: true, door: true, dm: true, gf: true, pin: true, vac: true, win: false, days: 127, fm: 420, tm: 1080, push: true, ad: false }, ota: { on: false, res: "" }, logp: true, persons: [
       { id: 1, name: "Andre Koch", gm: 1, greet: "", nm: 0, disp: "", code: "4711", on: true, door: true, gf: true, win: false, days: 31, fm: 420, tm: 1080, last: Math.floor(Date.now() / 1000) - 5400, via: "Chip Schlüssel", hello: "Moin Andre!" },
       { id: 2, name: "Reinigung Müller", gm: 2, greet: "", nm: 1, disp: "", code: "2580", on: true, door: false, gf: false, win: true, days: 31, fm: 360, tm: 540, last: Math.floor(Date.now() / 1000) - 3 * 86400, via: "Code", hello: "Guten Tag Reinigung Müller!" }
     ], push: [{ id: 2, name: "Beispiel: iPhone Lager", mask: 1 | 8 | 16 | 256 }],
@@ -1318,7 +1318,7 @@ function connect() {
   } catch (e) { setConn("warn", "Adresse ungültig"); return; }
   client.on("connect", () => {
     mode = "live";
-    client.subscribe([b + "/state", b + "/resp", b + "/online"], { qos: 1 });
+    client.subscribe([b + "/state", b + "/resp", b + "/online", b + "/dv"], { qos: 1 });   // App 16.2: /dv = Spiegelbild des Displays (klein)
     send("state").then(r => { master = r.master; render(); }).catch(() => {});
     updateConn();
   });
@@ -1326,7 +1326,8 @@ function connect() {
     const s = msg.toString();
     if (topic === b + "/online") { online = s === "1"; updateConn(); return; }
     let j; try { j = JSON.parse(s); } catch (e) { return; }
-    if (topic === b + "/state") { j._rx = Date.now(); state = j; if (j.gm && j.gm.mv) gLocal = null; online = true; render(); updateConn(); pushAutoFix(); }
+    if (topic === b + "/dv") { if (state) { state.dv = j; state._dvrx = Date.now(); } return; }   // ab Blackbox 14.9
+    if (topic === b + "/state") { j._rx = j._dvrx = Date.now(); state = j; if (j.gm && j.gm.mv) gLocal = null; online = true; render(); updateConn(); pushAutoFix(); }
     else if (topic === b + "/resp" && pending.has(j.id)) { const p = pending.get(j.id); pending.delete(j.id); j.ok ? p.res(j) : p.rej(Object.assign(new Error(j.error || "Abgelehnt"), { data: j })); }
   });
   client.on("error", e => { setConn("warn", /auth|Not authorized/i.test(e.message) ? "Zugangsdaten falsch" : "Verbindungsfehler"); });
@@ -1590,7 +1591,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "16.1", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "16.2", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -3402,13 +3403,14 @@ fwLoadManifest(false);
   function view() {
     if (!state) return null;
     const dv = state.dv, el = Math.max(0, (Date.now() - (state._rx || Date.now())) / 1000), dn = v => Math.max(0, Math.round((v || 0) - el));
+    const elv = Math.max(0, (Date.now() - (state._dvrx || state._rx || Date.now())) / 1000), dnv = v => Math.max(0, Math.round((v || 0) - elv));
     const d = new Date(), u = { hhmm: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), date: `${WD[d.getDay()]}, ${d.getDate()}. ${MO[d.getMonth()]}`,
-      door: state.door || "unknown", net: !!(dv ? dv.net : online), kl: dn(dv && dv.kl), auth: dn(state.authFor), authT: state.authSec || 120 };
+      door: state.door || "unknown", net: !!(dv ? dv.net : online), kl: dnv(dv && dv.kl), auth: dn(state.authFor), authT: state.authSec || 120 };
     if (state.disp === false) return Object.assign(u, { s: -2 });
     if (!dv) return Object.assign(u, { s: -1 });
     let s = dv.s;
     if (state.ota && state.ota.on && state.ota.tgt === "display") { s = 6; u.up = state.ota.size ? Math.round(state.ota.got * 100 / state.ota.size) : 0; u.uv = state.ota.ver; }
-    return Object.assign(u, { s, name: dv.hn || "", gr: dv.hg || "", dd: !!dv.hd, gf: !!dv.hf, du: dn(dv.du), sc: dn(dv.sc), pm: state.ml || 4, pl: dv.pl || 0, pb: !!dv.pb, pe: !!dv.pe, pt: dv.pt || "", ek: dv.ek || "info", et: dv.et || "", ex: dv.ex || "", up: u.up || 0 });
+    return Object.assign(u, { s, name: dv.hn || "", gr: dv.hg || "", dd: !!dv.hd, gf: !!dv.hf, du: dnv(dv.du), sc: dnv(dv.sc), pm: state.ml || 4, pl: dv.pl || 0, pb: !!dv.pb, pe: !!dv.pe, pt: dv.pt || "", ek: dv.ek || "info", et: dv.et || "", ex: dv.ex || "", up: u.up || 0 });
   }
   function draw(cv, u) {
     const ctx = cv.getContext("2d"), p = P(ctx);
