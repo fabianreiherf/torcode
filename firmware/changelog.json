@@ -1,6 +1,13 @@
 {
  "app": [
   {
+   "v": "16.1",
+   "d": "2026-12-22",
+   "c": [
+    "Firmware-Update: Meldet die Blackbox „Zu wenig Arbeitsspeicher“, wartet die App kurz und schickt dasselbe Stück nochmal, statt abzubrechen"
+   ]
+  },
+  {
    "v": "16.0",
    "d": "2026-12-21",
    "c": [
@@ -246,9 +253,10 @@
  ],
  "blackbox": [
   {
-   "v": "14.7",
+   "v": "14.8",
    "d": "2026-12-22",
    "c": [
+    "Updates brauchen weniger Arbeitsspeicher (kein zusätzlicher 4-KB-Block je Stück) – „Zu wenig Arbeitsspeicher“ beim Update sollte nicht mehr vorkommen",
     "Absturzbericht im Verlauf ausführlicher (Grund und genaue Stelle), damit sich die Ursache der Neustarts finden lässt"
    ]
   },

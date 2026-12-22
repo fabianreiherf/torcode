@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 14.7: ausführlicherer Absturzbericht zur Fehlersuche",
+ "notes": "Blackbox 14.8: Updates brauchen weniger Speicher, ausführlicher Absturzbericht",
  "blackbox": {
-  "ver": "14.7",
-  "file": "firmware/blackbox-14.7.bin",
-  "size": 1313104,
-  "sha": "5a42348331ae3bbe85ef1e88135dd1a53d595628cd64ca1e74f2a9076be5176d"
+  "ver": "14.8",
+  "file": "firmware/blackbox-14.8.bin",
+  "size": 1312992,
+  "sha": "98d7d31d27f37542c3184f165ee2a8342a4685aeebfd3528310bab955ae2d62d"
  },
  "display": {
   "ver": "13.5",
