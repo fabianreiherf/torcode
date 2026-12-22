@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 14.4: Codes bleiben gespeichert, Uhrenmodul wird zuverlässiger gefunden",
+ "notes": "Blackbox 14.5: schreibt den Grund jedes Neustarts und einen Absturzbericht in den Verlauf",
  "blackbox": {
-  "ver": "14.4",
-  "file": "firmware/blackbox-14.4.bin",
-  "size": 1310176,
-  "sha": "9db64dc80c031cec98f8ff2a205a09424e86f36401b9a2b3730f6018b212c65f"
+  "ver": "14.5",
+  "file": "firmware/blackbox-14.5.bin",
+  "size": 1312336,
+  "sha": "6562f0ac799a21ec46d2c09097743ff68ca80cad89fbc2c54ed7a03cedad284a"
  },
  "display": {
   "ver": "13.5",
