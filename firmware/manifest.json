@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 14.3: Codes, Chips und Handys gehen beim Neustart nicht mehr verloren",
+ "notes": "Blackbox 14.4: Codes bleiben gespeichert, Uhrenmodul wird zuverlässiger gefunden",
  "blackbox": {
-  "ver": "14.3",
-  "file": "firmware/blackbox-14.3.bin",
-  "size": 1309136,
-  "sha": "66d47e1e460544fcf09c520956386b2ce07466950d0a5c0fe2b004daa1043e4e"
+  "ver": "14.4",
+  "file": "firmware/blackbox-14.4.bin",
+  "size": 1310176,
+  "sha": "9db64dc80c031cec98f8ff2a205a09424e86f36401b9a2b3730f6018b212c65f"
  },
  "display": {
   "ver": "13.5",
