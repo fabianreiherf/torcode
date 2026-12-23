@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 15.2: erkennt, wenn die Tasten an der Torsteuerung benutzt werden",
+ "notes": "Blackbox 15.2: Tasten an der Torsteuerung erkennen, Türschloss-Rückmeldung entprellt",
  "blackbox": {
   "ver": "15.2",
   "file": "firmware/blackbox-15.2.bin",
-  "size": 1315696,
-  "sha": "54a19c847b98c0be9764818e1e972166e0e089d3cc56b96941c98e4c2048f3c9"
+  "size": 1316160,
+  "sha": "7c07fd892d3e08eedcdf26cb36e0553fec28933efabf595227d3aaacc8162a48"
  },
  "display": {
   "ver": "13.5",

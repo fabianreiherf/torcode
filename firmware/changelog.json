@@ -294,7 +294,8 @@
    "d": "2026-12-23",
    "c": [
     "Fährt das Tor ohne Befehl der Blackbox, steht jetzt „Tasten an der Torsteuerung benutzt“ im Verlauf (rot markiert) – der Handsender ist außer Betrieb",
-    "Dazu auf Wunsch eine Mitteilung aufs Handy"
+    "Dazu auf Wunsch eine Mitteilung aufs Handy",
+    "Rückmeldung des Türschlosses entprellt: Flackert die Leitung, sendete die Blackbox ständig den Status neu und kam an ihre Speichergrenze. Jetzt zählt nur ein stabiler Zustand, Flackern wird höchstens stündlich im Verlauf gemeldet"
    ]
   },
   {
