@@ -1593,7 +1593,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "16.4", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "16.5", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -2482,7 +2482,7 @@ function renderChipSheet(fill) {
   if (!csId) return;
   const c = curChip(); if (!c) { closeChip(); return; }
   $("csName").textContent = c.label || "Ohne Namen";
-  $("csSub").textContent = (c.last ? "Zuletzt " + fmt.format(new Date(c.last * 1000)) + " Uhr" : "Noch nie benutzt") + " · Nr. …" + String(c.id).slice(-4);
+  $("csSub").textContent = (c.last ? "Zuletzt " + fmt.format(new Date(c.last * 1000)) + " Uhr" : "Noch nie benutzt") + " · Chip-Nr. " + c.id;   // App 16.5: ganze Nummer statt nur der letzten 4 Stellen
   const set = (id, on, b, sm) => { const el = $(id); el.classList.toggle("on", on); el.querySelector("b").textContent = b; el.querySelector("small").textContent = sm; };
   set("csDoor", !!c.door, c.door ? "Tür erlaubt" : "Tür nicht erlaubt", c.door ? "Antippen zum Verbieten" : "Antippen zum Erlauben");
   set("csLock", !c.enabled, c.enabled ? "Aktiv" : "Gesperrt", c.enabled ? "Antippen zum Sperren" : "Antippen zum Freigeben");
@@ -2639,7 +2639,7 @@ function renderPersonSheet(fill) {
       const el = document.createElement("div"); el.className = "tagrow" + (c.enabled ? "" : " off");
       el.innerHTML = '<span class="ico"></span><span class="who"></span><span class="side"><span class="more" role="button" aria-label="Chip löschen">✕</span></span><span class="when"></span>';
       el.querySelector(".ico").textContent = (c.label.trim()[0] || "?").toUpperCase(); el.querySelector(".who").textContent = c.label;
-      el.querySelector(".when").textContent = c.last ? "Zuletzt " + fmt.format(new Date(c.last * 1000)) + " Uhr" : "Noch nie benutzt";
+      el.querySelector(".when").textContent = "Chip-Nr. " + c.id + " · " + (c.last ? "zuletzt " + fmt.format(new Date(c.last * 1000)) + " Uhr" : "noch nie benutzt");   // App 16.5: ganze Chipnummer
       const x = el.querySelector(".more");
       x.onclick = async ev => {
         ev.stopPropagation();
