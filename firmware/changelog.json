@@ -283,6 +283,15 @@
  ],
  "blackbox": [
   {
+   "v": "15.1",
+   "d": "2026-12-23",
+   "c": [
+    "„Tür entriegelt“ steht jetzt schon vor dem Schalten des Schlosses im Verlauf – auch wenn die Blackbox dabei neu startet",
+    "Neustart-Grund genauer: Interrupt-, Task- oder System-Watchdog",
+    "Mitteilungen ans Handy brauchen weniger Rechenzeit und lassen zwischendurch Luft (gegen Hänger)"
+   ]
+  },
+  {
    "v": "15.0",
    "d": "2026-12-22",
    "c": [

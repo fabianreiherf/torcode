@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 15.0: Diagnose – zählt, was den Status auslöst",
+ "notes": "Blackbox 15.1: Tür-Eintrag vor dem Schalten, genauerer Neustart-Grund, Mitteilungen schonender",
  "blackbox": {
-  "ver": "15.0",
-  "file": "firmware/blackbox-15.0.bin",
-  "size": 1313696,
-  "sha": "1f6ec291c7421f625836dc9a9cd144495fa5cd47cec1d8ff0076d96b74a14ba2"
+  "ver": "15.1",
+  "file": "firmware/blackbox-15.1.bin",
+  "size": 1315520,
+  "sha": "94c0e0831a55edf621264de396df72fd3a0a4fd921ec0d7edce68548363085f1"
  },
  "display": {
   "ver": "13.5",
