@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 15.1: Tür-Eintrag vor dem Schalten, genauerer Neustart-Grund, Mitteilungen schonender",
+ "notes": "Blackbox 15.2: erkennt, wenn die Tasten an der Torsteuerung benutzt werden",
  "blackbox": {
-  "ver": "15.1",
-  "file": "firmware/blackbox-15.1.bin",
-  "size": 1315520,
-  "sha": "94c0e0831a55edf621264de396df72fd3a0a4fd921ec0d7edce68548363085f1"
+  "ver": "15.2",
+  "file": "firmware/blackbox-15.2.bin",
+  "size": 1315696,
+  "sha": "54a19c847b98c0be9764818e1e972166e0e089d3cc56b96941c98e4c2048f3c9"
  },
  "display": {
   "ver": "13.5",
