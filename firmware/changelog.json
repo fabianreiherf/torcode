@@ -290,6 +290,15 @@
  ],
  "blackbox": [
   {
+   "v": "15.3",
+   "d": "2026-12-26",
+   "c": [
+    "Flackert die Rückmeldung des Türschlosses, steht das nur noch einmal im Verlauf (rot), danach höchstens einmal am Tag – statt jede Stunde",
+    "Ist die Leitung 30 Minuten ruhig, steht „Türschloss-Rückmeldung wieder ruhig“ im Verlauf",
+    "Kürzerer Warntext, der nicht mehr abgeschnitten wird"
+   ]
+  },
+  {
    "v": "15.2",
    "d": "2026-12-23",
    "c": [
