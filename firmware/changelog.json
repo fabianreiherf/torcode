@@ -1,6 +1,13 @@
 {
  "app": [
   {
+   "v": "17.1",
+   "d": "2027-01-02",
+   "c": [
+    "Einstellungen → Verbindung: Ist der Terminal-PC eingeschaltet, steht dort jetzt die Adresse der Blackbox im Netzwerk"
+   ]
+  },
+  {
    "v": "17.0",
    "d": "2027-01-02",
    "c": [

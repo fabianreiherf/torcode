@@ -1032,6 +1032,7 @@ input[type="text"], input[type="password"], input[type="datetime-local"], input[
       <span class="label" style="--acc:#2f5fff">Terminal der Zeiterfassung</span>
       <label class="toggle" for="pcOn"><span><b>Mit dem Terminal-PC verbinden</b><br><span class="note" id="pcTxt"></span></span><input type="checkbox" id="pcOn"><span class="sw"></span></label>
       <div id="pcBox" class="field" hidden>
+        <p class="note" id="pcIp" hidden></p>
         <button class="btn ghost small" id="pcShow" type="button">Schlüssel anzeigen</button>
         <div id="pcKeyBox" class="field" hidden><input type="text" id="pcKey" readonly aria-label="Schlüssel" style="letter-spacing:.06em;font-weight:700"><p class="note">Am Terminal-PC in der Verwaltung unter „Torsteuerung“ eintragen. Gib den Schlüssel sonst niemandem: Wer ihn hat und im selben WLAN ist, kann das Tor bedienen.</p>
         <button class="btn ghost small" id="pcNeu" type="button">Neuen Schlüssel erzeugen</button></div>
@@ -1474,7 +1475,7 @@ function demoSend(op, p) {
       return res({ ok: true });
     }
     if (op === "otaAbort") return res({ ok: true });
-    if (op === "pc") { state.pc = { on: p.on, up: p.on }; log(true, "Verbindung zum Terminal-PC " + (p.on ? "eingeschaltet" : "ausgeschaltet")); return res(p.on ? { ok: true, key: "ABCDEFGHJKMNPQRSTU23" } : { ok: true }); }
+    if (op === "pc") { state.pc = { on: p.on, up: p.on, ip: "192.168.178.50" }; log(true, "Verbindung zum Terminal-PC " + (p.on ? "eingeschaltet" : "ausgeschaltet")); return res(p.on ? { ok: true, key: "ABCDEFGHJKMNPQRSTU23" } : { ok: true }); }
     if (op === "zeit") { const q = p.q, z = state._ze = state._ze || {}, m = z[q.pid]; if (q.op === "projekte") return res({ ok: true, d: { p: [["a", "Beispiel-Messe"], ["b", "Beispiel-Hochzeit"], ["c", "Lager aufräumen"]].map(x => [...x, m && m.projs.includes(x[0]) ? 1 : 0]), alle: !m || m.alle, da: !!m, pin: !!(m && m.pin), adm: !!(m && m.adm) } }); z[q.pid] = { alle: q.alle, projs: q.projs || [], adm: !!q.adm, pin: !!q.code || !!(m && m.pin) }; return res({ ok: true, d: { ok: true } }); }
     if (op === "personRestore") {
       let added = 0; state.persons = state.persons || [];
@@ -1621,7 +1622,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "17.0", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "17.1", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -2622,6 +2623,7 @@ function renderPc() {
   const c = $("pcCard"), o = state && state.pc; c.hidden = fwVer() < 16 || !o; if (c.hidden) return;
   $("pcOn").checked = !!o.on; $("pcBox").hidden = !o.on; if (!o.on) $("pcKeyBox").hidden = true;
   $("pcTxt").textContent = !o.on ? "Aus. Tor, Tastatur, Chips und Display arbeiten ganz normal ohne Terminal." : o.up ? "Verbunden. Solange das Terminal offen ist, bleibt das Display an der Blackbox aus. Berühren weckt es für eine Minute." : "Wartet auf den Terminal-PC. Tor, Tastatur, Chips und Display arbeiten normal weiter.";
+  const ip = $("pcIp"); ip.hidden = !(o.on && o.ip); ip.textContent = o.ip ? "Adresse der Blackbox im Netzwerk: " + o.ip : "";
 }
 async function pcSet(on, neu) { try { const r = await send("pc", { on, neu }); if (r.key) { $("pcKey").value = r.key.match(/.{1,5}/g).join("-"); } if (state.pc) state.pc.on = on; renderPc(); return true; } catch (e) { toast(e.message, true); renderPc(); return false; } }
 $("pcOn").onchange = async e => { const on = e.target.checked; if (await pcSet(on, false)) { $("pcKeyBox").hidden = !on; $("pcShow").textContent = on ? "Schlüssel verbergen" : "Schlüssel anzeigen"; toast(on ? "Eingeschaltet" : "Verbindung zum Terminal-PC ist aus"); } };
