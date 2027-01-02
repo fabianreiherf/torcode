@@ -1,6 +1,13 @@
 {
  "app": [
   {
+   "v": "17.2",
+   "d": "2027-01-02",
+   "c": [
+    "Personen: Hat ein Code einen Zeitraum, steht er beim Code (ab Blackbox 16.1)"
+   ]
+  },
+  {
    "v": "17.1",
    "d": "2027-01-02",
    "c": [
@@ -304,6 +311,15 @@
   }
  ],
  "blackbox": [
+  {
+   "v": "16.1",
+   "d": "2027-01-02",
+   "c": [
+    "Prüft jede Minute, ob Befehle der App wirklich ankommen, und verbindet sich sonst von selbst neu",
+    "Persönliche Codes können einen Zeitraum haben. Davor und danach öffnen sie das Tor nicht, Chips gelten weiter",
+    "Die Verwaltung der Zeiterfassung kann Personen mit Code anlegen, ändern und Codes entfernen"
+   ]
+  },
   {
    "v": "16.0",
    "d": "2027-01-02",

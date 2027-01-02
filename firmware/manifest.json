@@ -1,10 +1,10 @@
 {
- "notes": "Blackbox 16.0 und Display 13.6: abschaltbare Verbindung zum Terminal-PC, ab Werk aus",
+ "notes": "Blackbox 16.1: Empfang der App-Befehle wird überwacht, Codes mit Zeitraum aus der Zeiterfassung",
  "blackbox": {
-  "ver": "16.0",
-  "file": "firmware/blackbox-16.0.bin",
-  "size": 1325552,
-  "sha": "b2fe3c4e51123b8428a8c422d5aff321ce65c9a49479a6d97ea5164ffab41305"
+  "ver": "16.1",
+  "file": "firmware/blackbox-16.1.bin",
+  "size": 1329792,
+  "sha": "24f99715ff822b62ab96429bcb72d7e1caef686c3cf2201467318ac490871d3c"
  },
  "display": {
   "ver": "13.6",

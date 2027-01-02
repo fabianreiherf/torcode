@@ -1205,6 +1205,7 @@ input[type="text"], input[type="password"], input[type="datetime-local"], input[
     <div class="card">
       <span class="label" style="--acc:#ffc531">Persönlicher Code</span>
       <div class="name-row"><input type="text" id="psCodeShow" readonly style="letter-spacing:.2em"><button class="btn ghost small" id="psCodeEye" type="button">Anzeigen</button><button class="btn ghost small" id="psCodeEdit" type="button">Ändern</button></div>
+      <p class="note" id="psCodeVal" hidden></p>
       <div id="psCodeBox" hidden class="field">
         <div class="name-row"><input type="text" id="psCodeIn" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="4–6 Ziffern" autocomplete="off"><button class="btn ghost small" id="psCodeDice" type="button">Würfeln</button></div>
         <div class="name-row"><button class="btn" id="psCodeSave" type="button" style="flex:1">Code speichern</button><button class="btn ghost" id="psCodeDel" type="button">Code entfernen</button></div>
@@ -1299,7 +1300,7 @@ function demoState() {
     gm: { mv: 0, sp: 0, pos: 0 },
     travel: { o: 12300, c: 12100, lo: 12200, lc: 12000, no: 46, nc: 44, bo: 11800, bc: 11700, bat: n - 70 * 86400 },
     cfg: { ow: true, owm: 15, tw: false, twt: 1200, ac: false, acm: 10, vac: false, b2: true, b3: true, wk: true, sched: [{ on: true, days: 31, min: 1080 }, { on: true, days: 32, min: 840 }] },
-    vapid: "demo", fw: "16.0", dfw: "13.6", dv: { s: 0, net: true, kl: 0 }, mr: { gate: true, door: true, dm: true, gf: true, pin: true, vac: true, win: false, days: 127, fm: 420, tm: 1080, push: true, ad: false }, ota: { on: false, res: "" }, logp: true, persons: [
+    vapid: "demo", fw: "16.1", dfw: "13.6", dv: { s: 0, net: true, kl: 0 }, mr: { gate: true, door: true, dm: true, gf: true, pin: true, vac: true, win: false, days: 127, fm: 420, tm: 1080, push: true, ad: false }, ota: { on: false, res: "" }, logp: true, persons: [
       { id: 1, name: "Andre Koch", gm: 1, greet: "", nm: 0, disp: "", code: "4711", on: true, door: true, gf: true, win: false, days: 31, fm: 420, tm: 1080, last: Math.floor(Date.now() / 1000) - 5400, via: "Chip Schlüssel", hello: "Moin Andre!" },
       { id: 2, name: "Reinigung Müller", gm: 2, greet: "", nm: 1, disp: "", code: "2580", on: true, door: false, gf: false, win: true, days: 31, fm: 360, tm: 540, last: Math.floor(Date.now() / 1000) - 3 * 86400, via: "Code", hello: "Guten Tag Reinigung Müller!" }
     ], push: [{ id: 2, name: "Beispiel: iPhone Lager", mask: 1 | 8 | 16 | 256 }],
@@ -1622,7 +1623,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "17.1", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "17.2", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -2701,6 +2702,8 @@ function renderPersonSheet(fill) {
   $("psSub").textContent = p.last ? "Zuletzt " + fmt.format(new Date(p.last * 1000)) + " Uhr" + (p.via ? " · " + p.via : "") : "Noch nie benutzt";
   if (fill) { renderPsPills(); renderPsDays(); }
   $("psCodeShow").value = p.code ? (psCodeVis ? p.code : "•".repeat(p.code.length)) : "kein Code";
+  { const el = $("psCodeVal"), n = Date.now() / 1000, d = t => { const x = new Date(t * 1000); return fmtDate.format(x) + ", " + fmtTime.format(x) + " Uhr"; }; el.hidden = !p.code || !(p.cf || p.ct);   // App 17.2: Zeitraum aus der Zeiterfassung (ab Blackbox 16.1)
+    el.textContent = (p.ct && p.ct <= n ? "Abgelaufen seit " + d(p.ct) : p.cf > n ? "Gilt ab " + d(p.cf) + (p.ct ? " bis " + d(p.ct) : "") : p.ct ? "Gilt bis " + d(p.ct) : "Gilt seit " + d(p.cf)) + ". Ein neuer Code von hier gilt ohne Grenze, den Zeitraum legst du in der Zeiterfassung fest."; }
   $("psCodeEye").hidden = !p.code; $("psCodeEye").textContent = psCodeVis ? "Verbergen" : "Anzeigen";
   $("psCodeEdit").textContent = p.code ? "Ändern" : "Festlegen"; $("psCodeDel").hidden = !p.code;
   $("psDoor").checked = !!p.door; $("psGf").checked = !!p.gf; $("psWin").checked = !!p.win;
@@ -3286,7 +3289,7 @@ $("fwFileIn").onchange = async e => {
 };
 
 // Personen sichern / zurückholen – vor dem einmaligen USB-Update auf 13.0 (dabei wird der Dateispeicher neu angelegt)
-var PERSON_KEYS = ["id", "name", "gm", "greet", "nm", "disp", "code", "on", "door", "gf", "win", "days", "fm", "tm", "zt"];
+var PERSON_KEYS = ["id", "name", "gm", "greet", "nm", "disp", "code", "on", "door", "gf", "win", "days", "fm", "tm", "zt", "cf", "ct"];
 $("perSave").onclick = async () => {
   const list = (state && state.persons || []).map(p => Object.fromEntries(PERSON_KEYS.filter(k => p[k] !== undefined).map(k => [k, p[k]])));
   if (!list.length) return toast("Keine Personen zum Sichern", true);
