@@ -1,15 +1,15 @@
 {
- "notes": "Blackbox 15.3: Flacker-Warnung der Türschloss-Rückmeldung füllt den Verlauf nicht mehr",
+ "notes": "Blackbox 16.0 und Display 13.6: abschaltbare Verbindung zum Terminal-PC, ab Werk aus",
  "blackbox": {
-  "ver": "15.3",
-  "file": "firmware/blackbox-15.3.bin",
-  "size": 1316304,
-  "sha": "4b898d2b24f263f9ea957cc6c34bd571a7351ae362024f9545a4b03614b2d617"
+  "ver": "16.0",
+  "file": "firmware/blackbox-16.0.bin",
+  "size": 1325552,
+  "sha": "b2fe3c4e51123b8428a8c422d5aff321ce65c9a49479a6d97ea5164ffab41305"
  },
  "display": {
-  "ver": "13.5",
-  "file": "firmware/display-13.5.bin",
-  "size": 868816,
-  "sha": "25c930eff1c0942df3c014bc26f3d4bd8e659f12ad86c434dccf90eb4d5325f1"
+  "ver": "13.6",
+  "file": "firmware/display-13.6.bin",
+  "size": 868928,
+  "sha": "ba8e03e66f1a5b0a8ac5df1a6834402858752332a47b1bf9bdb3a65a3770c357"
  }
 }

@@ -1,6 +1,14 @@
 {
  "app": [
   {
+   "v": "17.0",
+   "d": "2027-01-02",
+   "c": [
+    "Einstellungen → Verbindung: neuer Schalter „Mit dem Terminal-PC verbinden“ (ab Blackbox 16.0, ab Werk aus)",
+    "Personen lassen sich in die Zeiterfassung übernehmen, wenn die Verbindung eingeschaltet ist"
+   ]
+  },
+  {
    "v": "16.6",
    "d": "2026-12-23",
    "c": [
@@ -290,6 +298,14 @@
  ],
  "blackbox": [
   {
+   "v": "16.0",
+   "d": "2027-01-02",
+   "c": [
+    "Verbindung zum Terminal-PC der Zeiterfassung im eigenen Netz, verschlüsselt und jederzeit abschaltbar. Ab Werk aus, dann bleibt alles wie bisher",
+    "Solange das Terminal läuft, bleibt das Display dunkel (ab Display 13.6). Fällt der PC aus, übernimmt es von selbst wieder"
+   ]
+  },
+  {
    "v": "15.3",
    "d": "2026-12-26",
    "c": [
@@ -518,6 +534,13 @@
   }
  ],
  "display": [
+  {
+   "v": "13.6",
+   "d": "2027-01-02",
+   "c": [
+    "Bleibt dunkel, solange das Terminal läuft (ab Blackbox 16.0). Berühren weckt es für eine Minute"
+   ]
+  },
   {
    "v": "13.5",
    "d": "2026-12-18",

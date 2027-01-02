@@ -809,6 +809,7 @@ input[type="text"], input[type="password"], input[type="datetime-local"], input[
         <input type="text" id="npGreet" maxlength="19" placeholder="eigene Anrede, z. B. Willkommen" hidden autocomplete="off"></div>
       <div class="field"><label class="note" for="npCode">Persönlicher Code (4–6 Ziffern, darf leer bleiben)</label>
         <div class="name-row"><input type="text" id="npCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="z. B. 4711" autocomplete="off"><button class="btn ghost small" id="npDice" type="button">Würfeln</button></div></div>
+      <div class="field" id="npZt" hidden><span class="note">Auch in die Zeiterfassung aufnehmen?</span><div class="durs wrap" id="npZtP"></div></div>
       <button class="btn" id="npAdd" type="button">Person anlegen</button>
     </div>
     <p class="note infobox" id="personInfo">Eine Person hat einen Namen, eine Anrede, einen persönlichen Code und beliebig viele Chips. Die Rechte (Tür, Tor bei offener Tür, Zeitfenster) gelten für Code und Chips gemeinsam. Chips lernst du im Menü der Person an.</p>
@@ -1027,6 +1028,15 @@ input[type="text"], input[type="password"], input[type="datetime-local"], input[
       <svg class="wbars" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="15" width="4" height="6" rx="1"></rect><rect x="10" y="10" width="4" height="11" rx="1"></rect><rect x="17" y="4" width="4" height="17" rx="1"></rect></svg>
       <div><b id="wifiTxt">WLAN-Empfang</b><p class="note" id="wifiSub"></p></div>
     </div>
+    <div class="card" id="pcCard" hidden>
+      <span class="label" style="--acc:#2f5fff">Terminal der Zeiterfassung</span>
+      <label class="toggle" for="pcOn"><span><b>Mit dem Terminal-PC verbinden</b><br><span class="note" id="pcTxt"></span></span><input type="checkbox" id="pcOn"><span class="sw"></span></label>
+      <div id="pcBox" class="field" hidden>
+        <button class="btn ghost small" id="pcShow" type="button">Schlüssel anzeigen</button>
+        <div id="pcKeyBox" class="field" hidden><input type="text" id="pcKey" readonly aria-label="Schlüssel" style="letter-spacing:.06em;font-weight:700"><p class="note">Am Terminal-PC in der Verwaltung unter „Torsteuerung“ eintragen. Gib den Schlüssel sonst niemandem: Wer ihn hat und im selben WLAN ist, kann das Tor bedienen.</p>
+        <button class="btn ghost small" id="pcNeu" type="button">Neuen Schlüssel erzeugen</button></div>
+      </div>
+    </div>
     <p class="sub">Die Daten vom MQTT-Broker (EMQX Serverless). Sie bleiben nur auf diesem Gerät.</p>
     <form class="card" id="cfgForm" autocomplete="off">
       <div class="field"><label class="note" for="cHost">Broker-Adresse</label><input type="text" id="cHost" placeholder="xxxx.ala.eu-central-1.emqxsl.com" autocapitalize="off" spellcheck="false"></div>
@@ -1199,6 +1209,21 @@ input[type="text"], input[type="password"], input[type="datetime-local"], input[
         <div class="name-row"><button class="btn" id="psCodeSave" type="button" style="flex:1">Code speichern</button><button class="btn ghost" id="psCodeDel" type="button">Code entfernen</button></div>
       </div>
     </div>
+    <div class="card" id="zeCard" hidden>
+      <span class="label" style="--acc:#2f5fff">Zeiterfassung</span>
+      <label class="toggle" for="zeOn"><span><b>In der Zeiterfassung</b><br><span class="note">Kann am Terminal stempeln. Aus heißt: dort gesperrt, die Stunden bleiben erhalten.</span></span><input type="checkbox" id="zeOn"><span class="sw"></span></label>
+      <div id="zeBox" class="field" hidden>
+        <p class="note" id="zeInfo"></p>
+        <div id="zeForm" class="field">
+          <div class="field"><span class="note">Auf welche Veranstaltungen und Arbeiten?</span><div class="durs wrap" id="zeAll"></div></div>
+          <div id="zeList"></div>
+          <div class="field"><span class="note">Code zum Stempeln (falls mal ohne Chip)</span><div class="durs wrap" id="zeCode"></div>
+            <input type="text" id="zeCodeIn" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="4 Ziffern" autocomplete="off" hidden></div>
+          <label class="toggle" for="zeAdm"><span><b>Admin-Recht</b><br><span class="note">Kann am Terminal die ganze Verwaltung öffnen.</span></span><input type="checkbox" id="zeAdm"><span class="sw"></span></label>
+          <button class="btn" id="zeSave" type="button">Für die Zeiterfassung speichern</button>
+        </div>
+      </div>
+    </div>
     <div class="card">
       <span class="label" style="--acc:#3ddc97" id="psChipHead">Chips</span>
       <div class="codes" id="psChips"></div>
@@ -1273,7 +1298,7 @@ function demoState() {
     gm: { mv: 0, sp: 0, pos: 0 },
     travel: { o: 12300, c: 12100, lo: 12200, lc: 12000, no: 46, nc: 44, bo: 11800, bc: 11700, bat: n - 70 * 86400 },
     cfg: { ow: true, owm: 15, tw: false, twt: 1200, ac: false, acm: 10, vac: false, b2: true, b3: true, wk: true, sched: [{ on: true, days: 31, min: 1080 }, { on: true, days: 32, min: 840 }] },
-    vapid: "demo", fw: "15.3", dfw: "13.5", dv: { s: 0, net: true, kl: 0 }, mr: { gate: true, door: true, dm: true, gf: true, pin: true, vac: true, win: false, days: 127, fm: 420, tm: 1080, push: true, ad: false }, ota: { on: false, res: "" }, logp: true, persons: [
+    vapid: "demo", fw: "16.0", dfw: "13.6", dv: { s: 0, net: true, kl: 0 }, mr: { gate: true, door: true, dm: true, gf: true, pin: true, vac: true, win: false, days: 127, fm: 420, tm: 1080, push: true, ad: false }, ota: { on: false, res: "" }, logp: true, persons: [
       { id: 1, name: "Andre Koch", gm: 1, greet: "", nm: 0, disp: "", code: "4711", on: true, door: true, gf: true, win: false, days: 31, fm: 420, tm: 1080, last: Math.floor(Date.now() / 1000) - 5400, via: "Chip Schlüssel", hello: "Moin Andre!" },
       { id: 2, name: "Reinigung Müller", gm: 2, greet: "", nm: 1, disp: "", code: "2580", on: true, door: false, gf: false, win: true, days: 31, fm: 360, tm: 540, last: Math.floor(Date.now() / 1000) - 3 * 86400, via: "Code", hello: "Guten Tag Reinigung Müller!" }
     ], push: [{ id: 2, name: "Beispiel: iPhone Lager", mask: 1 | 8 | 16 | 256 }],
@@ -1435,7 +1460,7 @@ function demoSend(op, p) {
       let pp = op === "personAdd" ? { id: (Math.max(0, ...state.persons.map(x => x.id)) + 1), on: true, door: false, gf: false, win: false, days: 31, fm: 420, tm: 1080, gm: 0, nm: 0, greet: "", disp: "", last: 0, via: "" } : state.persons.find(x => x.id === p.pid);
       if (!pp) return rej(new Error("Person nicht gefunden."));
       if (p.code && state.persons.some(x => x !== pp && x.code === p.code)) return rej(new Error("Dieser Code ist schon vergeben oder beginnt wie ein anderer Code."));
-      ["name", "gm", "greet", "nm", "disp", "on", "door", "gf", "win", "days", "fm", "tm"].forEach(k => { if (p[k] !== undefined) pp[k] = p[k]; });
+      ["name", "gm", "greet", "nm", "disp", "on", "door", "gf", "win", "days", "fm", "tm", "zt"].forEach(k => { if (p[k] !== undefined) pp[k] = p[k]; });
       if (p.code !== undefined) { if (p.code) pp.code = p.code; else delete pp.code; }
       pp.hello = greetingOf(pp);
       if (op === "personAdd") { state.persons.push(pp); log(true, "Person angelegt: " + pp.name); } else log(true, "Person geändert: " + pp.name);
@@ -1449,6 +1474,8 @@ function demoSend(op, p) {
       return res({ ok: true });
     }
     if (op === "otaAbort") return res({ ok: true });
+    if (op === "pc") { state.pc = { on: p.on, up: p.on }; log(true, "Verbindung zum Terminal-PC " + (p.on ? "eingeschaltet" : "ausgeschaltet")); return res(p.on ? { ok: true, key: "ABCDEFGHJKMNPQRSTU23" } : { ok: true }); }
+    if (op === "zeit") { const q = p.q, z = state._ze = state._ze || {}, m = z[q.pid]; if (q.op === "projekte") return res({ ok: true, d: { p: [["a", "Beispiel-Messe"], ["b", "Beispiel-Hochzeit"], ["c", "Lager aufräumen"]].map(x => [...x, m && m.projs.includes(x[0]) ? 1 : 0]), alle: !m || m.alle, da: !!m, pin: !!(m && m.pin), adm: !!(m && m.adm) } }); z[q.pid] = { alle: q.alle, projs: q.projs || [], adm: !!q.adm, pin: !!q.code || !!(m && m.pin) }; return res({ ok: true, d: { ok: true } }); }
     if (op === "personRestore") {
       let added = 0; state.persons = state.persons || [];
       for (const o of p.list || []) if (o.name && !state.persons.some(x => x.id === o.id)) { state.persons.push({ ...o, last: 0, via: "", hello: greetingOf(o) }); added++; }
@@ -1557,6 +1584,7 @@ document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", 
 document.querySelectorAll("#v-settings [data-page]").forEach(b => b.addEventListener("click", () => setPage(b.dataset.page)));
 document.querySelectorAll("#v-settings .sback").forEach(b => b.addEventListener("click", () => setPage("home")));
 function renderSetHome() {                 // Kurzfassung je Punkt in der Übersicht
+  renderPc();
   const c = (state && state.cfg) || {}, t = state && state.travel, de = n => String(n).replace(".", ",");
   const sum = (id, txt) => { const el = $(id); if (el) el.textContent = txt; };
   if (!state) { ["sumDoor", "sumAuto", "sumPush", "sumFw"].forEach(id => sum(id, "–")); }
@@ -1593,7 +1621,7 @@ function renderWifi() {
 }
 var FW_CHUNK = 4096, FW_NAME = { blackbox: "Blackbox", display: "Display" };
 var fwMan = null, fwManErr = false, fwBusy = false, demoOta = null;
-var APP_VER = "16.6", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
+var APP_VER = "17.0", APP_MIN_FW = 12.6;   // App-Stand; ältere Blackbox-Firmware wird in den Einstellungen gemeldet
 function renderFw() {
   const el = $("fwInfo"); if (!el) return;
   if (!state) { el.textContent = ""; return; }
@@ -2554,20 +2582,67 @@ function diceCode(len) {
 let npGm = 0;
 function renderNewPerson() { pillRow($("npGm"), GMS, npGm, i => { npGm = i; $("npGreet").hidden = i !== 3; renderNewPerson(); if (i === 3) $("npGreet").focus(); }); }
 renderNewPerson();
+// ---------- Zeiterfassung (ab Blackbox 16.0, nur mit eingeschaltetem Terminal-PC) ----------
+const zeOk = () => fwVer() >= 16 && !!(state && state.pc && state.pc.on);
+let npZt = -1, ze = null, zeAuto = false;
+function renderNpZt() { $("npZt").hidden = !zeOk(); pillRow($("npZtP"), ["Ja", "Nein"], npZt, i => { npZt = i; renderNpZt(); }); }
+function renderZe() {                       // Karte im Personen-Blatt
+  const p = curPerson(), ok = zeOk() && !!p; $("zeCard").hidden = !ok; if (!ok) return;
+  $("zeOn").checked = !!p.zt; $("zeBox").hidden = !p.zt; if (!p.zt) { ze = null; return; }
+  if (!ze || ze.pid !== p.id) zeLoad(p.id);
+  const f = $("zeForm"), t = $("zeInfo"), up = !!state.pc.up; f.hidden = !ze.l; t.hidden = !!ze.l && ze.da;
+  t.textContent = ze.l ? "Bitte noch festlegen, was " + p.name + " sehen soll:" : !up ? "Der Terminal-PC ist gerade nicht erreichbar. Die Veranstaltungen kannst du später hier oder in der Verwaltung unter „Mitarbeiter“ festlegen." : ze.err || "Veranstaltungen werden geladen …";
+}
+async function zeLoad(pid) {
+  const z = ze = { pid, l: null }; if (!state.pc.up) { z.off = true; return; }
+  try {
+    const l = []; let d, ab = 0; do { d = (await send("zeit", { q: { op: "projekte", pid, ab } })).d; l.push(...d.p); ab = d.mehr; } while (ab);
+    if (ze !== z) return; Object.assign(z, { l, alle: d.alle !== false, sel: new Set(l.filter(x => x[2]).map(x => x[0])), da: d.da, pin: d.pin, adm: !!d.adm, code: 0 }); zeDraw();
+  } catch (e) { z.err = e.message; }
+  if (ze === z) renderZe();
+}
+function zeDraw() {
+  const p = curPerson(); if (!ze || !ze.l || !p) return;
+  pillRow($("zeAll"), ["Alle", "Nur bestimmte"], ze.alle ? 0 : 1, i => { ze.alle = !i; zeDraw(); });
+  const b = $("zeList"); b.hidden = ze.alle; b.innerHTML = ze.l.length ? "" : '<p class="note">Zurzeit gibt es keine offenen Veranstaltungen.</p>';
+  ze.l.forEach(([id, n], i) => { const e = document.createElement("label"); e.className = "toggle"; e.innerHTML = '<span><b></b></span><input type="checkbox"><span class="sw"></span>'; e.querySelector("b").textContent = n; const c = e.querySelector("input"); c.id = "zeP" + i; e.htmlFor = c.id; c.checked = ze.sel.has(id); c.onchange = () => c.checked ? ze.sel.add(id) : ze.sel.delete(id); b.appendChild(e); });
+  $("zeAdm").checked = ze.adm; $("zeAdm").onchange = e => { ze.adm = e.target.checked; };
+  const four = /^\d{4}$/.test(p.code || ""); if (ze.code === 2 && !four) ze.code = 0;
+  pillRow($("zeCode"), [ze.pin ? "Bleibt wie er ist" : "Kein Code", "Eigener Code", ...(four ? ["Wie der Tor-Code"] : [])], ze.code, i => { ze.code = i; zeDraw(); if (i === 1) $("zeCodeIn").focus(); });
+  $("zeCodeIn").hidden = ze.code !== 1;
+}
+$("zeOn").onchange = async e => { const on = e.target.checked; ze = null; if (await personCmd({ zt: on }, on ? "In die Zeiterfassung aufgenommen" : "In der Zeiterfassung gesperrt, Stunden bleiben") && curPerson()) { curPerson().zt = on; renderZe(); } };
+$("zeSave").onclick = async () => {
+  const p = curPerson(); if (!p || !ze || !ze.l) return; const code = ze.code === 1 ? $("zeCodeIn").value.trim() : ze.code === 2 ? p.code : "";
+  if (ze.code === 1 && !/^\d{4}$/.test(code)) { $("zeCodeIn").focus(); toast("Der Code zum Stempeln braucht 4 Ziffern", true); return; }
+  const projs = ze.alle ? [] : [...ze.sel]; if (JSON.stringify(projs).length > 480) { toast("So viele einzelne bitte in der Verwaltung auswählen", true); return; }
+  try { await send("zeit", { q: { op: "setzen", pid: p.id, n: p.name, alle: ze.alle, projs, adm: ze.adm, ...(code ? { code } : {}) } }); $("zeCodeIn").value = ""; toast("Zeiterfassung gespeichert"); ze = null; renderZe(); } catch (e) { toast(e.message, true); }
+};
+function renderPc() {
+  const c = $("pcCard"), o = state && state.pc; c.hidden = fwVer() < 16 || !o; if (c.hidden) return;
+  $("pcOn").checked = !!o.on; $("pcBox").hidden = !o.on; if (!o.on) $("pcKeyBox").hidden = true;
+  $("pcTxt").textContent = !o.on ? "Aus. Tor, Tastatur, Chips und Display arbeiten ganz normal ohne Terminal." : o.up ? "Verbunden. Solange das Terminal offen ist, bleibt das Display an der Blackbox aus. Berühren weckt es für eine Minute." : "Wartet auf den Terminal-PC. Tor, Tastatur, Chips und Display arbeiten normal weiter.";
+}
+async function pcSet(on, neu) { try { const r = await send("pc", { on, neu }); if (r.key) { $("pcKey").value = r.key.match(/.{1,5}/g).join("-"); } if (state.pc) state.pc.on = on; renderPc(); return true; } catch (e) { toast(e.message, true); renderPc(); return false; } }
+$("pcOn").onchange = async e => { const on = e.target.checked; if (await pcSet(on, false)) { $("pcKeyBox").hidden = !on; $("pcShow").textContent = on ? "Schlüssel verbergen" : "Schlüssel anzeigen"; toast(on ? "Eingeschaltet" : "Verbindung zum Terminal-PC ist aus"); } };
+$("pcShow").onclick = async () => { if (!$("pcKeyBox").hidden) { $("pcKeyBox").hidden = true; $("pcKey").value = ""; } else if (await pcSet(true, false)) $("pcKeyBox").hidden = false; $("pcShow").textContent = $("pcKeyBox").hidden ? "Schlüssel anzeigen" : "Schlüssel verbergen"; };
+$("pcNeu").onclick = async () => { const b = $("pcNeu"); if (!b.dataset.c) { b.dataset.c = 1; b.textContent = "Der alte gilt dann nicht mehr. Nochmal tippen"; setTimeout(() => { delete b.dataset.c; b.textContent = "Neuen Schlüssel erzeugen"; }, 4000); return; } if (await pcSet(true, true)) toast("Neuer Schlüssel, bitte am Terminal-PC neu eintragen"); };
 $("npDice").onclick = () => { $("npCode").value = diceCode(4); };
 $("npAdd").onclick = async () => {
   const name = fitBytes($("npName").value.trim(), 27), code = $("npCode").value.trim();
   if (!name) { $("npName").focus(); toast("Bitte einen Namen eintragen", true); return; }
+  if (zeOk() && npZt < 0) { toast("Auch in die Zeiterfassung? Bitte Ja oder Nein wählen", true); return; }
+  const zt = zeOk() && npZt === 0;
   if (code && !/^\d{4,6}$/.test(code)) { $("npCode").focus(); toast("Der Code braucht 4 bis 6 Ziffern", true); return; }
   try {
-    const r = await send("personAdd", { name, gm: npGm, greet: fitBytes($("npGreet").value.trim(), 19), nm: 0, code, door: true });
-    $("npName").value = ""; $("npCode").value = ""; $("npGreet").value = ""; npGm = 0; $("npGreet").hidden = true; renderNewPerson();
+    const r = await send("personAdd", { name, gm: npGm, greet: fitBytes($("npGreet").value.trim(), 19), nm: 0, code, door: true, ...(zt ? { zt } : {}) });
+    $("npName").value = ""; $("npCode").value = ""; $("npGreet").value = ""; npGm = 0; npZt = -1; $("npGreet").hidden = true; renderNewPerson(); renderNpZt();
     toast("Person angelegt: " + name); if (mode === "demo") render();
     if (r && r.pid) openPerson(r.pid);
   } catch (e) { toast(e.message, true); }
 };
 function renderPersons() {
-  const ok = personsOk();
+  const ok = personsOk(); renderNpZt();
   $("tabChipsTxt").textContent = ok ? "Personen" : "Chips"; $("chipsTitle").textContent = ok ? "Personen" : "Chips";
   $("newPerson").hidden = !ok; $("personInfo").hidden = !ok; $("personsWrap").hidden = !ok; $("personOld").hidden = ok || !state;
   $("chipInfo").hidden = ok; $("learnTitle").textContent = ok ? "Chip ohne Person anlernen" : "Neuen Chip anlernen";
@@ -2597,7 +2672,7 @@ function renderPersons() {
 let psId = null, psGm = 0, psNm = 0, psDays = 31, psCodeVis = false, psLearn = false;
 const curPerson = () => state && (state.persons || []).find(p => p.id === psId);
 function openPerson(id) {
-  psId = id; const p = curPerson(); if (!p) return;
+  psId = id; ze = null; const p = curPerson(); if (!p) return;
   psGm = p.gm || 0; psNm = p.nm || 0; psDays = p.days ?? 31; psCodeVis = false;
   $("psName").value = p.name; $("psGreet").value = p.greet || ""; $("psDisp").value = p.disp || "";
   $("psCodeBox").hidden = true; $("psWinBox").hidden = !p.win; $("psFrom").value = hhmm(p.fm ?? 420); $("psTo").value = p.tm >= 1440 ? "23:59" : hhmm(p.tm ?? 1080);
@@ -2628,6 +2703,7 @@ function renderPersonSheet(fill) {
   $("psCodeEdit").textContent = p.code ? "Ändern" : "Festlegen"; $("psCodeDel").hidden = !p.code;
   $("psDoor").checked = !!p.door; $("psGf").checked = !!p.gf; $("psWin").checked = !!p.win;
   $("psWinTxt").textContent = p.win ? winText(p) + " – außerhalb öffnen Code und Chips nicht." : "Außerhalb öffnen Code und Chips nicht.";
+  renderZe(); if (ze && ze.off && state.pc.up) { ze = null; renderZe(); }
   const lock = $("psLock"); lock.classList.toggle("on", !p.on); lock.querySelector("b").textContent = p.on ? "Sperren" : "Freigeben"; lock.querySelector("small").textContent = p.on ? "Code und Chips aus" : "Code und Chips wieder an";
   // Chips der Person
   const chips = (state.chips || []).filter(c => c.pid === p.id), box = $("psChips");
@@ -3208,7 +3284,7 @@ $("fwFileIn").onchange = async e => {
 };
 
 // Personen sichern / zurückholen – vor dem einmaligen USB-Update auf 13.0 (dabei wird der Dateispeicher neu angelegt)
-var PERSON_KEYS = ["id", "name", "gm", "greet", "nm", "disp", "code", "on", "door", "gf", "win", "days", "fm", "tm"];
+var PERSON_KEYS = ["id", "name", "gm", "greet", "nm", "disp", "code", "on", "door", "gf", "win", "days", "fm", "tm", "zt"];
 $("perSave").onclick = async () => {
   const list = (state && state.persons || []).map(p => Object.fromEntries(PERSON_KEYS.filter(k => p[k] !== undefined).map(k => [k, p[k]])));
   if (!list.length) return toast("Keine Personen zum Sichern", true);
